@@ -33,6 +33,7 @@ export default function Login() {
         <button className="primario" disabled={enviando}>
           {enviando ? 'Entrando…' : 'Entrar'}
         </button>
+        <small className="versao">Versão {__VERSAO__}</small>
       </form>
     </main>
   )

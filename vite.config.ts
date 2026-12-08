@@ -2,11 +2,17 @@ import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+// Versão mostrada no app (data/hora do build, horário de Brasília)
+const versao = new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo', dateStyle: 'short', timeStyle: 'short' })
+
 export default defineConfig({
+  define: { __VERSAO__: JSON.stringify(versao) },
   plugins: [
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // O registro é feito em src/lib/atualizacao.ts, que recarrega o app quando há versão nova
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'logo.svg'],
       manifest: {
         name: 'Jessica Llovet Hair',
@@ -25,6 +31,9 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        cleanupOutdatedCaches: true,
+        clientsClaim: true,
+        skipWaiting: true,
         // Dados do Supabase nunca ficam em cache: só o app em si.
         runtimeCaching: [],
       },

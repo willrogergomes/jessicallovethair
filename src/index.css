@@ -196,3 +196,5 @@ a.botao { align-self: flex-start; }
   .topo .marca { padding: 0; font-size: 0.95rem; }
   .topo .link { color: var(--rosa-escuro); font-weight: 600; }
 }
+.versao { display: block; color: var(--suave); font-size: 0.72rem; padding: 0 0.75rem; opacity: 0.8; }
+.conteudo > section > .versao { text-align: center; margin-top: 2rem; }
