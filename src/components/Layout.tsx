@@ -26,6 +26,7 @@ export default function Layout() {
         <button className="link sair" onClick={sair}>
           Sair
         </button>
+        <small className="versao">Versão {__VERSAO__}</small>
       </aside>
       <header className="topo">
         <div className="marca">

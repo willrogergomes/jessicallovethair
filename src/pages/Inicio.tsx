@@ -66,6 +66,7 @@ export default function Inicio() {
           </Link>
         ))}
       </div>
+      <p className="versao">Versão {__VERSAO__}</p>
     </section>
   )
 }
