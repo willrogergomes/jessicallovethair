@@ -47,8 +47,10 @@ npm install
 npm run dev
 ```
 
-## Publicar na Cloudflare Pages
-1. Cloudflare > Workers & Pages > Create > Pages > *Connect to Git* e escolha este repositório.
-2. Framework preset: **Vite** · Build command: `npm run build` · Output: `dist`.
-3. Em *Environment variables*, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
-4. Deploy. O arquivo `public/_redirects` já faz as rotas do app funcionarem ao recarregar a página.
+## Publicar na Cloudflare (Workers)
+1. Cloudflare > Workers & Pages > Create > *Import a repository* e escolha este repositório.
+2. Build command: `npm run build` · Deploy command: `npx wrangler deploy` (usa o `wrangler.jsonc`).
+3. Em **Settings > Build > Variables and secrets** (variáveis de *build*, não de runtime), adicione:
+   - `VITE_SUPABASE_URL` = Project URL do Supabase
+   - `VITE_SUPABASE_ANON_KEY` = chave *anon public* do Supabase
+4. Deploy. As rotas do app funcionam ao recarregar graças ao `not_found_handling` do `wrangler.jsonc`.
