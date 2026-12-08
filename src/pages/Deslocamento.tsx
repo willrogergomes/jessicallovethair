@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { calcularDeslocamento, lerConfiguracoes, salvarConfiguracoes, type Configuracoes } from '../lib/configuracoes'
 import { lerValor, reais, valorCampo } from '../lib/dinheiro'
-import { listarPessoas, type Pessoa } from '../lib/pessoas'
+import { enderecoEvento, enderecoResidencial, listarPessoas, type Pessoa } from '../lib/pessoas'
+import { distanciaDeCarro } from '../lib/rotas'
 
-const enderecoDe = (p: Pessoa) => [p.logradouro && `${p.logradouro}${p.numero ? `, ${p.numero}` : ''}`, p.bairro, p.cidade && `${p.cidade}${p.uf ? ` - ${p.uf}` : ''}`].filter(Boolean).join(', ')
 
 export default function Deslocamento() {
   const [config, setConfig] = useState<Configuracoes>({ consumo_km_l: null, preco_combustivel: null, endereco_saida: null })
@@ -16,6 +16,9 @@ export default function Deslocamento() {
 
   const [pessoas, setPessoas] = useState<Pessoa[]>([])
   const [destino, setDestino] = useState('')
+  const [cliente, setCliente] = useState<Pessoa | null>(null)
+  const [calculando, setCalculando] = useState(false)
+  const [avisoRota, setAvisoRota] = useState<string | null>(null)
   const [km, setKm] = useState('')
   const [idaEVolta, setIdaEVolta] = useState(true)
   const [viagens, setViagens] = useState(1)
@@ -62,6 +65,24 @@ export default function Deslocamento() {
     [km, idaEVolta, viagens, config, pedagio, estacionamento],
   )
 
+  function escolherCliente(pid: string) {
+    const p = pessoas.find((x) => x.id === pid) ?? null
+    setCliente(p)
+    if (p) setDestino(enderecoEvento(p) || enderecoResidencial(p))
+  }
+
+  async function calcularKm() {
+    setAvisoRota(null)
+    if (!config.endereco_saida) return setAvisoRota('Cadastre o endereço ou CEP de saída em "Atualizar".')
+    setCalculando(true)
+    const r = await distanciaDeCarro(config.endereco_saida, destino)
+    setCalculando(false)
+    if ('km' in r) {
+      setKm(valorCampo(r.km))
+      setAvisoRota(`Distância calculada: ${valorCampo(r.km)} km só de ida (aproximada).`)
+    } else setAvisoRota(r.erro)
+  }
+
   const linkMapa = destino.trim()
     ? `https://www.google.com/maps/dir/?api=1&travelmode=driving${config.endereco_saida ? `&origin=${encodeURIComponent(config.endereco_saida)}` : ''}&destination=${encodeURIComponent(destino)}`
     : null
@@ -87,7 +108,7 @@ export default function Deslocamento() {
             </label>
           </div>
           <label>
-            Endereço de saída (para abrir a rota no mapa)
+            Endereço ou CEP de saída
             <input value={saida} onChange={(e) => setSaida(e.target.value)} placeholder="Seu estúdio ou casa" />
           </label>
           <div className="acoes">
@@ -121,13 +142,7 @@ export default function Deslocamento() {
         <div className="linha">
           <label>
             Cliente (preenche o destino)
-            <select
-              defaultValue=""
-              onChange={(e) => {
-                const p = pessoas.find((x) => x.id === e.target.value)
-                if (p) setDestino(enderecoDe(p))
-              }}
-            >
+            <select value={cliente?.id ?? ''} onChange={(e) => escolherCliente(e.target.value)}>
               <option value="">—</option>
               {pessoas.map((p) => (
                 <option key={p.id} value={p.id}>
@@ -137,15 +152,31 @@ export default function Deslocamento() {
             </select>
           </label>
           <label>
-            Destino
-            <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Endereço do evento" />
+            Destino (endereço ou CEP)
+            <input value={destino} onChange={(e) => setDestino(e.target.value)} placeholder="Rua, número, cidade ou 00000-000" />
           </label>
         </div>
-        {linkMapa && (
-          <a className="botao" href={linkMapa} target="_blank" rel="noreferrer">
-            Ver distância no Google Maps ↗
-          </a>
+        {cliente && (enderecoEvento(cliente) || cliente.evento_local_nome) && enderecoResidencial(cliente) && (
+          <div className="chips">
+            <button type="button" className={destino === enderecoEvento(cliente) ? 'chip ativo' : 'chip'} onClick={() => setDestino(enderecoEvento(cliente))}>
+              Local do evento{cliente.evento_local_nome ? `: ${cliente.evento_local_nome}` : ''}
+            </button>
+            <button type="button" className={destino === enderecoResidencial(cliente) ? 'chip ativo' : 'chip'} onClick={() => setDestino(enderecoResidencial(cliente))}>
+              Casa dela
+            </button>
+          </div>
         )}
+        <div className="acoes esquerda">
+          <button type="button" className="primario" onClick={calcularKm} disabled={!destino.trim() || calculando}>
+            {calculando ? 'Calculando…' : 'Calcular km'}
+          </button>
+          {linkMapa && (
+            <a className="botao" href={linkMapa} target="_blank" rel="noreferrer">
+              Ver no Google Maps ↗
+            </a>
+          )}
+        </div>
+        {avisoRota && <small className={avisoRota.startsWith('Distância') ? 'ok' : 'alerta'}>{avisoRota}</small>}
         <div className="linha">
           <label>
             Distância só de ida (km)
