@@ -106,3 +106,64 @@ fieldset .chips { margin: 0; }
 .linha { display: flex; gap: 0.75rem; }
 @media (max-width: 520px) { .linha { flex-direction: column; } }
 .acoes { display: flex; justify-content: flex-end; gap: 0.5rem; flex-wrap: wrap; }
+
+/* Etapa 2: financeiro, cursos e agenda */
+h2 { font-size: 1.05rem; color: var(--texto); margin: 1.5rem 0 0.6rem; font-weight: 650; }
+select {
+  font: inherit; font-size: 1rem; color: var(--texto); border: 1px solid var(--borda); border-radius: 10px;
+  padding: 0.6rem 0.6rem; width: 100%; background: var(--branco);
+}
+.ok { color: #2e7d4f; }
+.alerta { color: var(--perigo); }
+.direita { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; text-align: right; }
+.largura { width: 100%; text-align: left; font: inherit; }
+.check { flex-direction: row; align-items: center; gap: 0.6rem; color: var(--texto); font-size: 0.95rem; flex: 0 1 auto; }
+.check input { width: auto; accent-color: var(--rosa-escuro); transform: scale(1.2); }
+.check div { display: flex; flex-direction: column; gap: 2px; }
+.pequeno { font-size: 0.8rem; color: var(--suave); }
+.destaque { border-color: var(--rosa-medio); background: var(--rosa-claro); margin-bottom: 1rem; }
+.total { margin: 0; text-align: right; }
+.acoes.esquerda { justify-content: flex-start; align-items: center; }
+
+.navegar-mes { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-bottom: 0.75rem; }
+.navegar-mes strong::first-letter, .dia-titulo::first-letter { text-transform: uppercase; }
+.navegar-mes button { padding: 0.3rem 0.9rem; font-size: 1.2rem; line-height: 1; }
+
+.indicadores { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem; }
+.indicadores .cartao { display: flex; flex-direction: column; gap: 0.25rem; }
+.indicadores small, .calculo small { color: var(--suave); }
+.indicadores strong { font-size: 1.25rem; }
+@media (max-width: 520px) { .indicadores { grid-template-columns: 1fr; } }
+
+.barra { height: 6px; background: var(--rosa-claro); border-radius: 99px; overflow: hidden; margin-top: 6px; width: 160px; max-width: 100%; }
+.barra span { display: block; height: 100%; background: var(--rosa-escuro); }
+
+.calculo { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; background: var(--branco); border: 1px dashed var(--rosa-medio); border-radius: 10px; padding: 0.75rem; }
+.calculo div { display: flex; flex-direction: column; gap: 2px; }
+@media (max-width: 520px) { .calculo { grid-template-columns: 1fr; } }
+
+.parcelas { display: flex; flex-direction: column; gap: 0.5rem; }
+.parcela { display: grid; grid-template-columns: 1.5rem 1fr 1.2fr 1.2fr auto auto; gap: 0.5rem; align-items: center; }
+.parcela .num { color: var(--suave); font-size: 0.85rem; text-align: center; }
+@media (max-width: 620px) {
+  .parcela { grid-template-columns: 1.5rem 1fr 1fr auto; padding-bottom: 0.5rem; border-bottom: 1px solid var(--borda); }
+  .parcela select { grid-column: 2 / 4; }
+}
+
+.painel { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+@media (max-width: 760px) { .painel { grid-template-columns: 1fr; } }
+
+.agenda { display: grid; grid-template-columns: minmax(280px, 360px) 1fr; gap: 1.25rem; align-items: start; }
+@media (max-width: 760px) { .agenda { grid-template-columns: 1fr; } }
+.grade-mes { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+.grade-mes .cab { font-size: 0.75rem; color: var(--suave); padding: 0.25rem 0; }
+.dia { padding: 0; aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent; position: relative; font-size: 0.9rem; }
+.dia.hoje { border-color: var(--rosa-medio); font-weight: 700; }
+.dia.tem { background: var(--rosa-claro); }
+.dia.sel { background: var(--rosa-escuro); color: var(--branco); }
+.dia i { position: absolute; bottom: 3px; right: 5px; font-style: normal; font-size: 0.62rem; color: var(--rosa-escuro); font-weight: 700; }
+.dia.sel i { color: var(--branco); }
+.dia-titulo { margin-top: 0; }
+.hora { color: var(--rosa-escuro); margin-right: 0.25rem; }
+.item.cancelado { opacity: 0.55; }
+.item.cancelado strong { text-decoration: line-through; }

@@ -12,7 +12,16 @@ PWA de gestão para a Jessica (penteados de noivas, eventos e cursos). Funciona 
 - Busca por nome, CPF ou telefone e filtro por tipo
 - Visual branco e rosa chá com logo genérica (trocar em `public/logo.svg` e nos PNGs de `public/`)
 
-Próximas etapas: financeiro e cursos, agenda, cronograma em PDF, calculadora de deslocamento, contrato.
+## Etapa 2 (pronta)
+- **Cursos:** cadastro com valor por aluna, custo de material, vagas e carga horária, com cálculo de lucro por aluna e da turma cheia
+- **Financeiro:** lançamentos com valor acertado, desconto, sinal e parcelas (Pix, dinheiro, cartão, transferência, boleto)
+  - "Parcelar mensalmente até o evento" sugere o nº de parcelas e nenhuma vence depois da data do evento
+  - Parcelas editáveis uma a uma; o app só salva quando a soma bate com o total
+  - Resumo do mês (recebido, a receber, em atraso) e marcação de parcela paga com um toque
+- **Agenda:** calendário do mês e lista do dia, com penteados, prévias, aulas e outros; status agendado, concluído ou cancelado
+- **Início:** próximos 7 dias e parcelas a receber
+
+Próximas etapas: cronograma em PDF, calculadora de deslocamento e contrato.
 
 ## Configurar o Supabase (uma vez)
 As tabelas ficam em `supabase/migrations/` e são aplicadas pela integração do Supabase com o GitHub:
