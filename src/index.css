@@ -198,3 +198,7 @@ a.botao { align-self: flex-start; }
 }
 .versao { display: block; color: var(--suave); font-size: 0.72rem; padding: 0 0.75rem; opacity: 0.8; }
 .conteudo > section > .versao { text-align: center; margin-top: 2rem; }
+
+.fundo-modal { position: fixed; inset: 0; background: rgba(61, 42, 46, 0.35); display: grid; place-items: center; padding: 1rem; z-index: 50; }
+.modal { width: min(360px, 100%); display: flex; flex-direction: column; gap: 0.5rem; }
+.modal p { margin: 0 0 0.5rem; }

@@ -1,13 +1,18 @@
+import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import { MENU } from '../lib/menu'
-import { supabase } from '../lib/supabase'
-
-
-function sair() {
-  if (window.confirm('Sair do app?')) supabase.auth.signOut()
-}
+import { sairDoApp } from '../lib/sair'
 
 export default function Layout() {
+  // Confirmação dentro do app (o window.confirm pode ser bloqueado no app instalado)
+  const [confirmando, setConfirmando] = useState(false)
+  const [saindo, setSaindo] = useState(false)
+
+  async function sair() {
+    setSaindo(true)
+    await sairDoApp()
+  }
+
   return (
     <div className="app">
       <aside className="lateral">
@@ -23,7 +28,7 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <button className="link sair" onClick={sair}>
+        <button className="link sair" onClick={() => setConfirmando(true)}>
           Sair
         </button>
         <small className="versao">Versão {__VERSAO__}</small>
@@ -33,10 +38,26 @@ export default function Layout() {
           <img src="/logo.svg" alt="" width={32} height={32} />
           <span>Jessica Llovet Hair</span>
         </div>
-        <button className="link" onClick={sair}>
+        <button className="link" onClick={() => setConfirmando(true)}>
           Sair
         </button>
       </header>
+      {confirmando && (
+        <div className="fundo-modal" role="dialog" aria-modal="true" aria-labelledby="titulo-sair" onClick={() => !saindo && setConfirmando(false)}>
+          <div className="cartao modal" onClick={(e) => e.stopPropagation()}>
+            <strong id="titulo-sair">Sair do app?</strong>
+            <p className="suave">Você vai precisar do e-mail e da senha para entrar de novo.</p>
+            <div className="acoes">
+              <button type="button" onClick={() => setConfirmando(false)} disabled={saindo}>
+                Cancelar
+              </button>
+              <button type="button" className="primario" onClick={sair} disabled={saindo}>
+                {saindo ? 'Saindo…' : 'Sair'}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       <main className="conteudo">
         <Outlet />
       </main>
