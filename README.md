@@ -15,11 +15,18 @@ PWA de gestão para a Jessica (penteados de noivas, eventos e cursos). Funciona 
 Próximas etapas: financeiro e cursos, agenda, cronograma em PDF, calculadora de deslocamento, contrato.
 
 ## Configurar o Supabase (uma vez)
-1. Crie um projeto em https://supabase.com (plano Free).
-2. No **SQL Editor**, rode o conteúdo de `supabase/migrations/0001_pessoas.sql`.
+As tabelas ficam em `supabase/migrations/` e são aplicadas pela integração do Supabase com o GitHub:
+
+1. No painel do Supabase: **Project Settings > Integrations > GitHub**.
+   - Working directory: `.`
+   - Production branch: `main`
+   - Ative **Deploy to production**.
+2. A cada merge na `main`, as migrations novas são aplicadas no banco.
+   (Alternativa manual: colar o arquivo `.sql` no **SQL Editor** e rodar.)
 3. Em **Authentication > Users**, clique em *Add user* e crie o usuário da Jessica (e-mail e senha).
 4. Em **Authentication > Sign In / Providers**, desative *Allow new users to sign up*, para ninguém mais criar conta.
-5. Em **Project Settings > API**, copie a *Project URL* e a chave *anon public*.
+   (A integração não aplica configurações de Auth, por isso esses dois passos são feitos no painel.)
+5. Em **Project Settings > API**, copie a *Project URL* e a chave *anon public* para o `.env.local` e para a Cloudflare.
 
 > Os dados são protegidos por RLS: cada usuária só vê os próprios cadastros.
 > O plano Free pausa o projeto após 7 dias sem uso; basta reativar no painel.
