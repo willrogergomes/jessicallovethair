@@ -3,6 +3,10 @@ import { MENU } from '../lib/menu'
 import { supabase } from '../lib/supabase'
 
 
+function sair() {
+  if (window.confirm('Sair do app?')) supabase.auth.signOut()
+}
+
 export default function Layout() {
   return (
     <div className="app">
@@ -19,10 +23,19 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
-        <button className="link sair" onClick={() => supabase.auth.signOut()}>
+        <button className="link sair" onClick={sair}>
           Sair
         </button>
       </aside>
+      <header className="topo">
+        <div className="marca">
+          <img src="/logo.svg" alt="" width={32} height={32} />
+          <span>Jessica Llovet Hair</span>
+        </div>
+        <button className="link" onClick={sair}>
+          Sair
+        </button>
+      </header>
       <main className="conteudo">
         <Outlet />
       </main>

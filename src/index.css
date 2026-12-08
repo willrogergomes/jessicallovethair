@@ -183,3 +183,16 @@ select {
 a.botao { align-self: flex-start; }
 .whatsapp { background: #1f8f4e; border-color: #1f8f4e; color: #fff; font-weight: 600; }
 .whatsapp:hover:not(:disabled) { filter: brightness(1.08); }
+
+/* Barra do topo só no celular (no computador o "Sair" fica no menu lateral) */
+.topo { display: none; }
+@media (max-width: 760px) {
+  .app { flex-direction: column; }
+  .topo {
+    display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10;
+    background: var(--rosa-claro); border-bottom: 1px solid var(--borda);
+    padding: calc(0.5rem + env(safe-area-inset-top)) 1rem 0.5rem;
+  }
+  .topo .marca { padding: 0; font-size: 0.95rem; }
+  .topo .link { color: var(--rosa-escuro); font-weight: 600; }
+}
