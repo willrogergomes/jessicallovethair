@@ -1,0 +1,12 @@
+// Deploy na Cloudflare (Workers com assets estáticos).
+// Build: npm run build · Deploy: npx wrangler deploy
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "jessicallovethair",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Rotas do app (ex.: /pessoas) abrem o index.html ao recarregar a página
+    "not_found_handling": "single-page-application"
+  }
+}

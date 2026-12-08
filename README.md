@@ -12,7 +12,16 @@ PWA de gestão para a Jessica (penteados de noivas, eventos e cursos). Funciona 
 - Busca por nome, CPF ou telefone e filtro por tipo
 - Visual branco e rosa chá com logo genérica (trocar em `public/logo.svg` e nos PNGs de `public/`)
 
-Próximas etapas: financeiro e cursos, agenda, cronograma em PDF, calculadora de deslocamento, contrato.
+## Etapa 2 (pronta)
+- **Cursos:** cadastro com valor por aluna, custo de material, vagas e carga horária, com cálculo de lucro por aluna e da turma cheia
+- **Financeiro:** lançamentos com valor acertado, desconto, sinal e parcelas (Pix, dinheiro, cartão, transferência, boleto)
+  - "Parcelar mensalmente até o evento" sugere o nº de parcelas e nenhuma vence depois da data do evento
+  - Parcelas editáveis uma a uma; o app só salva quando a soma bate com o total
+  - Resumo do mês (recebido, a receber, em atraso) e marcação de parcela paga com um toque
+- **Agenda:** calendário do mês e lista do dia, com penteados, prévias, aulas e outros; status agendado, concluído ou cancelado
+- **Início:** próximos 7 dias e parcelas a receber
+
+Próximas etapas: cronograma em PDF, calculadora de deslocamento e contrato.
 
 ## Configurar o Supabase (uma vez)
 As tabelas ficam em `supabase/migrations/` e são aplicadas pela integração do Supabase com o GitHub:
@@ -38,8 +47,10 @@ npm install
 npm run dev
 ```
 
-## Publicar na Cloudflare Pages
-1. Cloudflare > Workers & Pages > Create > Pages > *Connect to Git* e escolha este repositório.
-2. Framework preset: **Vite** · Build command: `npm run build` · Output: `dist`.
-3. Em *Environment variables*, adicione `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`.
-4. Deploy. O arquivo `public/_redirects` já faz as rotas do app funcionarem ao recarregar a página.
+## Publicar na Cloudflare (Workers)
+1. Cloudflare > Workers & Pages > Create > *Import a repository* e escolha este repositório.
+2. Build command: `npm run build` · Deploy command: `npx wrangler deploy` (usa o `wrangler.jsonc`).
+3. Em **Settings > Build > Variables and secrets** (variáveis de *build*, não de runtime), adicione:
+   - `VITE_SUPABASE_URL` = Project URL do Supabase
+   - `VITE_SUPABASE_ANON_KEY` = chave *anon public* do Supabase
+4. Deploy. As rotas do app funcionam ao recarregar graças ao `not_found_handling` do `wrangler.jsonc`.
