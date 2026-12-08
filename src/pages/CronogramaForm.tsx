@@ -1,7 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { buscarCronograma, cronogramaVazio, excluirCronograma, MODELO_NOIVA, ordenarItens, salvarCronograma, type CronogramaInput, type ItemCronograma } from '../lib/cronogramas'
-import { baixarPdfCronograma } from '../lib/pdfCronograma'
+import { baixarArquivo, gerarPdfCronograma, telefoneWhatsApp, textoCronograma } from '../lib/pdfCronograma'
 import { listarPessoas, ROTULO_TIPO, type Pessoa } from '../lib/pessoas'
 
 export default function CronogramaForm() {
@@ -11,6 +11,8 @@ export default function CronogramaForm() {
   const [pessoas, setPessoas] = useState<Pessoa[]>([])
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  // PDF pronto para compartilhar num segundo toque, quando o navegador exige
+  const [pronto, setPronto] = useState<{ arquivo: File; texto: string } | null>(null)
 
   useEffect(() => {
     listarPessoas().then(setPessoas).catch(() => {})
@@ -57,13 +59,47 @@ export default function CronogramaForm() {
     if (await salvar(e)) navegar('/cronogramas')
   }
 
-  async function gerarPdf() {
-    if (!d.titulo.trim()) return setErro('Dê um título ao cronograma antes de gerar o PDF.')
+  /** Salva e monta o cronograma completo (com a cliente) para o PDF/WhatsApp. */
+  async function prepararEnvio() {
+    if (!d.titulo.trim()) {
+      setErro('Dê um título ao cronograma antes de gerar o PDF.')
+      return null
+    }
     const novoId = await salvar()
-    if (!novoId) return
+    if (!novoId) return null
     const pessoa = pessoas.find((p) => p.id === d.pessoa_id)
-    await baixarPdfCronograma({ ...limpo(), id: novoId, pessoas: pessoa ? { nome: pessoa.nome, tipo: pessoa.tipo } : null })
+    const c = { ...limpo(), id: novoId, pessoas: pessoa ? { nome: pessoa.nome, tipo: pessoa.tipo } : null }
     if (!id) navegar(`/cronogramas/${novoId}`, { replace: true })
+    return { c, pessoa, arquivo: await gerarPdfCronograma(c) }
+  }
+
+  async function gerarPdf() {
+    const r = await prepararEnvio()
+    if (r) baixarArquivo(r.arquivo)
+  }
+
+  async function compartilhar(arquivo: File, texto: string) {
+    try {
+      await navigator.share({ files: [arquivo], title: arquivo.name, text: texto })
+      setPronto(null)
+    } catch (e) {
+      // O navegador pode exigir um toque novo depois de gerar o PDF
+      if ((e as Error).name === 'NotAllowedError') setPronto({ arquivo, texto })
+      else if ((e as Error).name !== 'AbortError') setErro('Não foi possível compartilhar. Tente baixar o PDF.')
+    }
+  }
+
+  async function enviarWhatsApp() {
+    setPronto(null)
+    const r = await prepararEnvio()
+    if (!r) return
+    const texto = textoCronograma(r.c)
+    // Celular: compartilha o próprio PDF (a Jessica escolhe o WhatsApp e o contato)
+    if (navigator.canShare?.({ files: [r.arquivo] })) return compartilhar(r.arquivo, texto)
+    // Computador: abre o WhatsApp com o texto do cronograma e baixa o PDF para anexar
+    baixarArquivo(r.arquivo)
+    const fone = telefoneWhatsApp(r.pessoa?.telefone)
+    window.open(`https://wa.me/${fone ?? ''}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener')
   }
 
   async function excluir() {
@@ -151,6 +187,14 @@ export default function CronogramaForm() {
         </fieldset>
 
         {erro && <p className="erro">{erro}</p>}
+        {pronto && (
+          <div className="cartao destaque item">
+            <span>PDF pronto para enviar.</span>
+            <button type="button" className="whatsapp" onClick={() => compartilhar(pronto.arquivo, pronto.texto)}>
+              Toque para compartilhar
+            </button>
+          </div>
+        )}
         <div className="acoes">
           {id && (
             <button type="button" className="perigo" onClick={excluir}>
@@ -158,7 +202,10 @@ export default function CronogramaForm() {
             </button>
           )}
           <button type="button" onClick={gerarPdf} disabled={ocupado}>
-            Salvar e gerar PDF
+            Baixar PDF
+          </button>
+          <button type="button" className="whatsapp" onClick={enviarWhatsApp} disabled={ocupado}>
+            Enviar no WhatsApp
           </button>
           <button className="primario" disabled={ocupado}>
             {ocupado ? 'Salvando…' : 'Salvar'}

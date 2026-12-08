@@ -24,8 +24,8 @@ async function imagemDataUrl(url: string): Promise<string | null> {
 
 const diaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
 
-/** Gera e baixa o PDF do cronograma com a identidade visual da marca. */
-export async function baixarPdfCronograma(c: Cronograma): Promise<void> {
+/** Gera o PDF do cronograma com a identidade visual da marca. */
+export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const L = 210
@@ -143,6 +143,40 @@ export async function baixarPdfCronograma(c: Cronograma): Promise<void> {
   }
 
   rodape()
-  const nome = `cronograma-${c.titulo}`.normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()
-  doc.save(`${nome}.pdf`)
+  return new File([doc.output('blob')], `${nomeArquivo(c.titulo)}.pdf`, { type: 'application/pdf' })
+}
+
+const nomeArquivo = (titulo: string) =>
+  `cronograma-${titulo}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/-+$/, '').toLowerCase()
+
+export function baixarArquivo(arquivo: File): void {
+  const url = URL.createObjectURL(arquivo)
+  const a = document.createElement('a')
+  a.href = url
+  a.download = arquivo.name
+  a.click()
+  setTimeout(() => URL.revokeObjectURL(url), 10_000)
+}
+
+/** Texto do cronograma para mandar no corpo da mensagem do WhatsApp. */
+export function textoCronograma(c: Cronograma): string {
+  const linhas = [`*${c.titulo}*`]
+  if (c.data) linhas.push(`📅 ${diaSemana.format(deISO(c.data)).replace(/^./, (l) => l.toUpperCase())}, ${dataBR(c.data)}`)
+  if (c.local) linhas.push(`📍 ${c.local}`)
+  linhas.push('')
+  for (const it of ordenarItens(c.itens)) {
+    linhas.push(`*${it.hora || '--:--'}* ${it.descricao}`)
+    if (it.detalhe) linhas.push(`      _${it.detalhe}_`)
+  }
+  if (c.observacoes) linhas.push('', `Obs.: ${c.observacoes}`)
+  linhas.push('', 'Jessica Llovet Hair')
+  return linhas.join('\n')
+}
+
+/** Telefone brasileiro no formato do wa.me (55 + DDD + número). */
+export function telefoneWhatsApp(telefone: string | null | undefined): string | null {
+  const d = (telefone ?? '').replace(/\D/g, '')
+  if (d.length === 10 || d.length === 11) return `55${d}`
+  if ((d.length === 12 || d.length === 13) && d.startsWith('55')) return d
+  return null
 }

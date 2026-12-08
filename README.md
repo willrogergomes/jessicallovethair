@@ -22,7 +22,7 @@ PWA de gestão para a Jessica (penteados de noivas, eventos e cursos). Funciona 
 - **Início:** próximos 7 dias e parcelas a receber
 
 ## Etapa 3 (pronta)
-- **Cronogramas:** horários do dia da noiva ou do evento (com sugestão pronta para editar), observações e PDF com logo e cores da marca
+- **Cronogramas:** horários do dia da noiva ou do evento (com sugestão pronta para editar), observações e PDF com logo e cores da marca; botão "Enviar no WhatsApp" (no celular compartilha o PDF; no computador abre o WhatsApp da cliente com o cronograma em texto e baixa o PDF)
 - **Deslocamento:** consumo do carro, preço do combustível e endereço de saída ficam salvos; a calculadora soma combustível (ida e volta, várias viagens), pedágios e estacionamento, e abre a rota no Google Maps para ver a distância
 
 Próxima etapa: contrato em PDF (aguardando o modelo da Jessica).
