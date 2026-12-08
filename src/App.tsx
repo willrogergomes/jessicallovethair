@@ -4,8 +4,10 @@ import { useAuth } from './lib/auth.tsx'
 import { supabaseConfigurado } from './lib/supabase.ts'
 import Agenda from './pages/Agenda.tsx'
 import AtendimentoForm from './pages/AtendimentoForm.tsx'
+import CronogramaForm from './pages/CronogramaForm.tsx'
+import Cronogramas from './pages/Cronogramas.tsx'
 import Cursos from './pages/Cursos.tsx'
-import EmBreve from './pages/EmBreve.tsx'
+import Deslocamento from './pages/Deslocamento.tsx'
 import Financeiro from './pages/Financeiro.tsx'
 import Inicio from './pages/Inicio.tsx'
 import LancamentoForm from './pages/LancamentoForm.tsx'
@@ -46,8 +48,10 @@ export default function App() {
         <Route path="agenda" element={<Agenda />} />
         <Route path="agenda/novo" element={<AtendimentoForm />} />
         <Route path="agenda/:id" element={<AtendimentoForm />} />
-        <Route path="cronogramas" element={<EmBreve titulo="Cronogramas" />} />
-        <Route path="deslocamento" element={<EmBreve titulo="Deslocamento" />} />
+        <Route path="cronogramas" element={<Cronogramas />} />
+        <Route path="cronogramas/novo" element={<CronogramaForm />} />
+        <Route path="cronogramas/:id" element={<CronogramaForm />} />
+        <Route path="deslocamento" element={<Deslocamento />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>

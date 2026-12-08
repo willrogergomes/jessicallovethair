@@ -21,7 +21,11 @@ PWA de gestão para a Jessica (penteados de noivas, eventos e cursos). Funciona 
 - **Agenda:** calendário do mês e lista do dia, com penteados, prévias, aulas e outros; status agendado, concluído ou cancelado
 - **Início:** próximos 7 dias e parcelas a receber
 
-Próximas etapas: cronograma em PDF, calculadora de deslocamento e contrato.
+## Etapa 3 (pronta)
+- **Cronogramas:** horários do dia da noiva ou do evento (com sugestão pronta para editar), observações e PDF com logo e cores da marca
+- **Deslocamento:** consumo do carro, preço do combustível e endereço de saída ficam salvos; a calculadora soma combustível (ida e volta, várias viagens), pedágios e estacionamento, e abre a rota no Google Maps para ver a distância
+
+Próxima etapa: contrato em PDF (aguardando o modelo da Jessica).
 
 ## Configurar o Supabase (uma vez)
 As tabelas ficam em `supabase/migrations/` e são aplicadas pela integração do Supabase com o GitHub:
