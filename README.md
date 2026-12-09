@@ -53,7 +53,8 @@ npm run dev
 
 ## Publicar na Cloudflare (Workers)
 1. Cloudflare > Workers & Pages > Create > *Import a repository* e escolha este repositório.
-2. Build command: `npm run build` · Deploy command: `npx wrangler deploy` (usa o `wrangler.jsonc`).
+2. **Production branch: `main`** · Build command: `npm run build` · Deploy command: `npx wrangler deploy` (usa o `wrangler.jsonc`).
+   Só os pushes na `main` publicam o app. Se o painel apontar para outra branch, os merges não sobem.
 3. Em **Settings > Build > Variables and secrets** (variáveis de *build*, não de runtime), adicione:
    - `VITE_SUPABASE_URL` = Project URL do Supabase
    - `VITE_SUPABASE_ANON_KEY` = chave *anon public* do Supabase
