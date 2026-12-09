@@ -31,6 +31,8 @@ export default defineConfig({
       },
       workbox: {
         navigateFallback: '/index.html',
+        // Imagens e fontes do PDF do cronograma também ficam disponíveis offline
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ttf,webmanifest}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,
