@@ -2,147 +2,235 @@ import type { Cronograma } from './cronogramas'
 import { ordenarItens } from './cronogramas'
 import { dataBR, deISO } from './datas'
 
-const ROSA_CHA: [number, number, number] = [248, 215, 218]
-const ROSA_ESCURO: [number, number, number] = [161, 77, 93]
-const TEXTO: [number, number, number] = [61, 42, 46]
-const SUAVE: [number, number, number] = [122, 98, 102]
-
-async function imagemDataUrl(url: string): Promise<string | null> {
-  try {
-    const r = await fetch(url)
-    const blob = await r.blob()
-    return await new Promise((ok) => {
-      const leitor = new FileReader()
-      leitor.onload = () => ok(leitor.result as string)
-      leitor.onerror = () => ok(null)
-      leitor.readAsDataURL(blob)
-    })
-  } catch {
-    return null
-  }
-}
+import type { jsPDF as JsPDF } from 'jspdf'
 
 const diaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
 
-/** Gera o PDF do cronograma com a identidade visual da marca. */
+// Layout "O dia da noiva" da Jessica: páginas-base em /public/cronograma e fontes em /public/fonts
+const MARROM: [number, number, number] = [114, 37, 18]
+const BEGE: [number, number, number] = [227, 204, 186]
+const BEGE_LINHA: [number, number, number] = [234, 217, 203]
+const CREME: [number, number, number] = [246, 237, 230]
+const L = 210
+const A = 297
+
+async function dataUrl(url: string): Promise<string> {
+  const r = await fetch(url)
+  if (!r.ok) throw new Error(`Não consegui carregar ${url}`)
+  const blob = await r.blob()
+  return new Promise((ok, falha) => {
+    const leitor = new FileReader()
+    leitor.onload = () => ok(leitor.result as string)
+    leitor.onerror = () => falha(leitor.error)
+    leitor.readAsDataURL(blob)
+  })
+}
+
+async function base64(url: string): Promise<string> {
+  return (await dataUrl(url)).split(',')[1]
+}
+
+async function carregarFontes(doc: JsPDF) {
+  const fontes: [string, string, string][] = [
+    ['Raleway-Regular.ttf', 'Raleway', 'normal'],
+    ['Raleway-Bold.ttf', 'Raleway', 'bold'],
+    ['MrsSaintDelafield-Regular.ttf', 'Cursiva', 'normal'],
+  ]
+  const dados = await Promise.all(fontes.map(([arq]) => base64(`/fonts/${arq}`)))
+  fontes.forEach(([arq, nome, estilo], i) => {
+    doc.addFileToVFS(arq, dados[i])
+    doc.addFont(arq, nome, estilo)
+  })
+}
+
+const paginaInteira = (doc: JsPDF, img: string) => doc.addImage(img, 'JPEG', 0, 0, L, A, undefined, 'FAST')
+
+/** "Keryn Becker": primeiro e último nome. */
+function nomeCapa(nome: string): string {
+  const partes = nome.trim().split(/\s+/)
+  return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1]}` : partes[0] ?? ''
+}
+
+function dataCapa(data: string | null, hora: string | null): string {
+  const d = data ? dataBR(data).replace(/\//g, '.') : ''
+  const h = hora ? hora.slice(0, 5).replace(':', 'h') : ''
+  return [d, h].filter(Boolean).join(' - ')
+}
+
+type Trecho = { t: string; negrito: boolean }
+
+/** Quebra uma linha com trechos em negrito e normal na largura disponível. */
+function quebrar(doc: JsPDF, trechos: Trecho[], largura: number, tamanho: number): Trecho[][] {
+  const linhas: Trecho[][] = [[]]
+  let usado = 0
+  const medir = (t: string, negrito: boolean) => {
+    doc.setFont('Raleway', negrito ? 'bold' : 'normal')
+    doc.setFontSize(tamanho)
+    return doc.getTextWidth(t)
+  }
+  for (const tr of trechos) {
+    for (const palavra of tr.t.split(/(?<= )/)) {
+      const w = medir(palavra, tr.negrito)
+      if (usado + w > largura && usado > 0) {
+        linhas.push([])
+        usado = 0
+      }
+      const atual = linhas[linhas.length - 1]
+      const ultimo = atual[atual.length - 1]
+      if (ultimo && ultimo.negrito === tr.negrito) ultimo.t += palavra
+      else atual.push({ t: palavra, negrito: tr.negrito })
+      usado += w
+    }
+  }
+  return linhas
+}
+
+function escreverLinha(doc: JsPDF, linha: Trecho[], x: number, y: number, tamanho: number) {
+  let cx = x
+  for (const tr of linha) {
+    doc.setFont('Raleway', tr.negrito ? 'bold' : 'normal')
+    doc.setFontSize(tamanho)
+    doc.text(tr.t, cx, y)
+    cx += doc.getTextWidth(tr.t)
+  }
+}
+
+/** Gera o PDF do cronograma no layout da Jessica (6 páginas). */
 export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   const { jsPDF } = await import('jspdf')
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' })
-  const L = 210
-  const M = 18
-  const logo = await imagemDataUrl('/pwa-192.png')
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
+  const [capa, p2, titulo, p4, p5, p6] = await Promise.all(
+    ['pagina1-capa.jpg', 'pagina2.jpg', 'o-cronograma.png', 'pagina4.jpg', 'pagina5.jpg', 'pagina6.jpg'].map((f) => dataUrl(`/cronograma/${f}`)),
+  )
+  await carregarFontes(doc)
 
-  const cabecalho = () => {
-    doc.setFillColor(...ROSA_CHA)
-    doc.rect(0, 0, L, 30, 'F')
-    if (logo) doc.addImage(logo, 'PNG', M, 6, 18, 18)
-    doc.setTextColor(...ROSA_ESCURO)
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(15)
-    doc.text('Jessica Llovet Hair', M + 23, 14)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(9)
-    doc.setTextColor(...SUAVE)
-    doc.text('Penteados para noivas e eventos', M + 23, 20)
+  // Página 1: capa com o nome da noiva e a data em letra cursiva
+  paginaInteira(doc, capa)
+  doc.setTextColor(...CREME)
+  doc.setFont('Cursiva', 'normal')
+  const nome = nomeCapa(c.pessoas?.nome ?? c.titulo)
+  // Medidas tiradas do PDF original do Canva (nome ~135 mm de largura, data ~71 mm)
+  let tamanhoNome = 84
+  doc.setFontSize(tamanhoNome)
+  while (doc.getTextWidth(nome) > 140 && tamanhoNome > 30) doc.setFontSize(--tamanhoNome)
+  doc.text(nome, L / 2, 147, { align: 'center' })
+  const dc = dataCapa(c.data, c.hora)
+  if (dc) {
+    let tamanhoData = 34
+    doc.setFontSize(tamanhoData)
+    while (doc.getTextWidth(dc) > 74 && tamanhoData > 16) doc.setFontSize(--tamanhoData)
+    doc.text(dc, L / 2, 162, { align: 'center' })
   }
 
-  const rodape = () => {
-    const total = doc.getNumberOfPages()
-    for (let i = 1; i <= total; i++) {
-      doc.setPage(i)
-      doc.setDrawColor(...ROSA_CHA)
-      doc.line(M, 284, L - M, 284)
-      doc.setFontSize(8)
-      doc.setTextColor(...SUAVE)
-      doc.text('Jessica Llovet Hair', M, 289)
-      doc.text(`${i}/${total}`, L - M, 289, { align: 'right' })
-    }
-  }
+  // Página 2: igual à base
+  doc.addPage()
+  paginaInteira(doc, p2)
 
-  cabecalho()
-  let y = 44
-  doc.setTextColor(...TEXTO)
-  doc.setFont('helvetica', 'bold')
-  doc.setFontSize(18)
-  const tituloLinhas = doc.splitTextToSize(c.titulo, L - 2 * M)
-  doc.text(tituloLinhas, M, y)
-  y += tituloLinhas.length * 7 + 2
+  // Página 3: local da produção, título e linha do tempo
+  const itens = ordenarItens(c.itens)
+  const xPonto = 31.6
+  const xTexto = 37.7
+  const largura = L - xTexto - 18
+  const tamanho = 12.6
+  const alturaLinha = 5.6
+  const local = c.pessoas?.evento_local_nome || c.local
 
-  doc.setFont('helvetica', 'normal')
-  doc.setFontSize(10.5)
-  doc.setTextColor(...SUAVE)
-  const info = [
-    c.data ? `${diaSemana.format(deISO(c.data)).replace(/^./, (l) => l.toUpperCase())}, ${dataBR(c.data)}` : null,
-    c.pessoas?.nome ? `Cliente: ${c.pessoas.nome}` : null,
-    c.local ? `Local: ${c.local}` : null,
-  ].filter(Boolean) as string[]
-  for (const linha of info) {
-    const partes = doc.splitTextToSize(linha, L - 2 * M)
-    doc.text(partes, M, y)
-    y += partes.length * 5.2
-  }
-  y += 6
-
-  const novaPagina = () => {
+  const comecarPagina3 = (primeira: boolean) => {
     doc.addPage()
-    cabecalho()
-    y = 42
-  }
-
-  const xHora = M
-  const xTexto = M + 26
-  const larguraTexto = L - M - xTexto
-  for (const item of ordenarItens(c.itens)) {
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(11.5)
-    const desc = doc.splitTextToSize(item.descricao || '', larguraTexto)
-    doc.setFont('helvetica', 'normal')
-    doc.setFontSize(9.5)
-    const det = item.detalhe ? doc.splitTextToSize(item.detalhe, larguraTexto) : []
-    const altura = desc.length * 5.4 + det.length * 4.4 + 7
-    if (y + altura > 278) novaPagina()
-
-    doc.setFillColor(...ROSA_CHA)
-    doc.roundedRect(xHora, y - 4.6, 20, 7.2, 3.6, 3.6, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(10.5)
-    doc.setTextColor(...ROSA_ESCURO)
-    doc.text(item.hora || '--:--', xHora + 10, y + 0.3, { align: 'center' })
-
-    doc.setFontSize(11.5)
-    doc.setTextColor(...TEXTO)
-    doc.text(desc, xTexto, y)
-    let yy = y + desc.length * 5.4
-    if (det.length) {
-      doc.setFont('helvetica', 'normal')
-      doc.setFontSize(9.5)
-      doc.setTextColor(...SUAVE)
-      doc.text(det, xTexto, yy - 0.6)
-      yy += det.length * 4.4
+    doc.setTextColor(...MARROM)
+    let y = 32.5
+    if (primeira && local) {
+      const linhas = quebrar(doc, [{ t: 'Local da produção: ', negrito: true }, { t: local, negrito: true }], L - 50, 12.6)
+      for (const ln of linhas) {
+        doc.setFont('Raleway', 'bold')
+        doc.setFontSize(12.6)
+        doc.text(ln.map((t) => t.t).join(''), L / 2, y, { align: 'center' })
+        y += 5.6
+      }
     }
-    y = yy + 2.5
-    doc.setDrawColor(240, 218, 221)
-    doc.line(xTexto, y - 1.5, L - M, y - 1.5)
-    y += 3
+    if (primeira) doc.addImage(titulo, 'PNG', 54.7, 45.2, 90.7, 90.7 * (392 / 1072))
+    // detalhe decorativo do rodapé
+    doc.setDrawColor(...BEGE)
+    doc.setLineWidth(0.53)
+    doc.line(121, 231, L, 231)
+    doc.setFillColor(...BEGE)
+    doc.circle(121, 231, 2.8, 'F')
+    return primeira ? 101.6 : 40
   }
+
+  // Monta os blocos de texto e calcula o espaçamento para caber na página
+  const blocos = itens.map((it) =>
+    quebrar(
+      doc,
+      [
+        { t: `${it.hora || '--:--'}`, negrito: true },
+        { t: ' - ', negrito: false },
+        { t: it.descricao, negrito: true },
+        ...(it.detalhe ? [{ t: ` ${it.detalhe}`, negrito: false }] : []),
+      ],
+      largura,
+      tamanho,
+    ),
+  )
+  const limite = 205
+  let y = comecarPagina3(true)
+  const alturaTotal = blocos.reduce((s, b) => s + b.length * alturaLinha, 0)
+  const folga = blocos.length > 1 ? (limite - y - alturaTotal) / (blocos.length - 1) : 0
+  const espaco = Math.max(6, Math.min(26, folga))
+  let inicioLinha: number | null = null
+  let fimLinha = y
+
+  const fecharLinha = () => {
+    if (inicioLinha !== null && fimLinha > inicioLinha) {
+      doc.setDrawColor(...BEGE_LINHA)
+      doc.setLineWidth(0.6)
+      doc.line(xPonto, inicioLinha, xPonto, fimLinha)
+    }
+  }
+
+  const pontos: [number, number][] = []
+  blocos.forEach((linhas) => {
+    const altura = linhas.length * alturaLinha
+    if (y + altura > limite + 5) {
+      fecharLinha()
+      pontos.splice(0).forEach(([px, py]) => {
+        doc.setFillColor(...BEGE)
+        doc.circle(px, py, 2.3, 'F')
+      })
+      y = comecarPagina3(false)
+      inicioLinha = null
+    }
+    doc.setTextColor(...MARROM)
+    linhas.forEach((ln, i) => escreverLinha(doc, ln, xTexto, y + i * alturaLinha, tamanho))
+    pontos.push([xPonto, y - 1.6])
+    if (inicioLinha === null) inicioLinha = y - 1.6
+    fimLinha = y - 1.6
+    y += altura + espaco
+  })
+  fecharLinha()
+  pontos.forEach(([px, py]) => {
+    doc.setFillColor(...BEGE)
+    doc.circle(px, py, 2.3, 'F')
+  })
 
   if (c.observacoes) {
-    const obs = doc.splitTextToSize(c.observacoes, L - 2 * M - 8)
-    const altura = obs.length * 4.8 + 14
-    if (y + altura > 278) novaPagina()
-    y += 4
-    doc.setFillColor(253, 241, 242)
-    doc.roundedRect(M, y, L - 2 * M, altura - 4, 3, 3, 'F')
-    doc.setFont('helvetica', 'bold')
-    doc.setFontSize(10)
-    doc.setTextColor(...ROSA_ESCURO)
-    doc.text('Observações', M + 4, y + 7)
-    doc.setFont('helvetica', 'normal')
-    doc.setTextColor(...TEXTO)
-    doc.text(obs, M + 4, y + 13)
+    doc.setTextColor(...MARROM)
+    const linhas = quebrar(doc, [{ t: c.observacoes, negrito: false }], L - 60, 9)
+    let yo = 245
+    for (const ln of linhas.slice(0, 6)) {
+      doc.setFont('Raleway', 'normal')
+      doc.setFontSize(9)
+      doc.text(ln.map((t) => t.t).join(''), L / 2, yo, { align: 'center' })
+      yo += 4.4
+    }
   }
 
-  rodape()
+  // Páginas 4, 5 e 6: iguais às bases
+  for (const img of [p4, p5, p6]) {
+    doc.addPage()
+    paginaInteira(doc, img)
+  }
+
   return new File([doc.output('blob')], `${nomeArquivo(c.titulo)}.pdf`, { type: 'application/pdf' })
 }
 

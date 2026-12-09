@@ -12,10 +12,11 @@ export interface Cronograma {
   atendimento_id: string | null
   titulo: string
   data: string | null
+  hora: string | null
   local: string | null
   observacoes: string | null
   itens: ItemCronograma[]
-  pessoas?: { nome: string; tipo: string } | null
+  pessoas?: { nome: string; tipo: string; evento_local_nome?: string | null } | null
 }
 export type CronogramaInput = Omit<Cronograma, 'id' | 'pessoas'>
 
@@ -31,19 +32,19 @@ export const MODELO_NOIVA: ItemCronograma[] = [
 ]
 
 export const cronogramaVazio = (): CronogramaInput => ({
-  pessoa_id: null, atendimento_id: null, titulo: '', data: null, local: null, observacoes: null, itens: [],
+  pessoa_id: null, atendimento_id: null, titulo: '', data: null, hora: null, local: null, observacoes: null, itens: [],
 })
 
 export const ordenarItens = (itens: ItemCronograma[]) => [...itens].sort((a, b) => (a.hora || '99').localeCompare(b.hora || '99'))
 
 export async function listarCronogramas(): Promise<Cronograma[]> {
-  const { data, error } = await supabase.from('cronogramas').select('*, pessoas(nome, tipo)').order('data', { ascending: false, nullsFirst: true })
+  const { data, error } = await supabase.from('cronogramas').select('*, pessoas(nome, tipo, evento_local_nome)').order('data', { ascending: false, nullsFirst: true })
   if (error) throw error
   return data as Cronograma[]
 }
 
 export async function buscarCronograma(id: string): Promise<Cronograma> {
-  const { data, error } = await supabase.from('cronogramas').select('*, pessoas(nome, tipo)').eq('id', id).single()
+  const { data, error } = await supabase.from('cronogramas').select('*, pessoas(nome, tipo, evento_local_nome)').eq('id', id).single()
   if (error) throw error
   return data as Cronograma
 }

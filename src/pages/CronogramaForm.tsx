@@ -86,7 +86,7 @@ export default function CronogramaForm() {
     const novoId = await salvar()
     if (!novoId) return null
     const pessoa = pessoas.find((p) => p.id === d.pessoa_id)
-    const c = { ...limpo(), id: novoId, pessoas: pessoa ? { nome: pessoa.nome, tipo: pessoa.tipo } : null }
+    const c = { ...limpo(), id: novoId, pessoas: pessoa ? { nome: pessoa.nome, tipo: pessoa.tipo, evento_local_nome: pessoa.evento_local_nome } : null }
     if (!id) navegar(`/cronogramas/${novoId}`, { replace: true })
     return { c, pessoa, arquivo: await gerarPdfCronograma(c) }
   }
@@ -152,6 +152,10 @@ export default function CronogramaForm() {
             </label>
           </div>
           <label>
+            Horário do evento (sai na capa)
+            <input type="time" value={d.hora?.slice(0, 5) ?? ''} onChange={(e) => campo('hora', e.target.value || null)} />
+          </label>
+          <label>
             Título *
             <input required value={d.titulo} onChange={(e) => campo('titulo', e.target.value)} placeholder="Ex.: Casamento Ana & Pedro" />
           </label>
@@ -178,8 +182,8 @@ export default function CronogramaForm() {
               <div key={i} className="item-cronograma">
                 <input aria-label="Horário" type="time" value={it.hora} onChange={(e) => mudarItem(i, { hora: e.target.value })} />
                 <div className="textos">
-                  <input aria-label="O que acontece" value={it.descricao} onChange={(e) => mudarItem(i, { descricao: e.target.value })} placeholder="O que acontece" />
-                  <input aria-label="Detalhe" className="detalhe" value={it.detalhe ?? ''} onChange={(e) => mudarItem(i, { detalhe: e.target.value || undefined })} placeholder="Detalhe (opcional)" />
+                  <input aria-label="O que acontece" value={it.descricao} onChange={(e) => mudarItem(i, { descricao: e.target.value })} placeholder="O que acontece (sai em negrito)" />
+                  <input aria-label="Detalhe" className="detalhe" value={it.detalhe ?? ''} onChange={(e) => mudarItem(i, { detalhe: e.target.value || undefined })} placeholder="Complemento (opcional, sem negrito)" />
                 </div>
                 <button type="button" className="link" aria-label="Remover horário" onClick={() => removerItem(i)}>
                   ✕
