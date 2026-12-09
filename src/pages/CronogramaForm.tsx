@@ -3,6 +3,7 @@ import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buscarCronograma, cronogramaVazio, excluirCronograma, MODELO_NOIVA, ordenarItens, salvarCronograma, type CronogramaInput, type ItemCronograma } from '../lib/cronogramas'
 import { baixarArquivo, gerarPdfCronograma, telefoneWhatsApp, textoCronograma } from '../lib/pdfCronograma'
 import { listarPessoas, localEvento, ROTULO_TIPO, type Pessoa } from '../lib/pessoas'
+import CampoData from '../components/CampoData'
 
 export default function CronogramaForm() {
   const { id } = useParams()
@@ -163,7 +164,7 @@ export default function CronogramaForm() {
             </label>
             <label>
               Data
-              <input type="date" value={d.data ?? ''} onChange={(e) => campo('data', e.target.value || null)} />
+              <CampoData value={d.data ?? ''} onChange={(e) => campo('data', e.target.value || null)} />
             </label>
           </div>
           <label>

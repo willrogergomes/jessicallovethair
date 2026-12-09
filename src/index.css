@@ -146,9 +146,24 @@ select {
 .parcela { display: grid; grid-template-columns: 1.5rem 1fr 1.2fr 1.2fr auto auto; gap: 0.5rem; align-items: center; }
 .parcela .num { color: var(--suave); font-size: 0.85rem; text-align: center; }
 @media (max-width: 620px) {
-  .parcela { grid-template-columns: 1.5rem 1fr 1fr auto; padding-bottom: 0.5rem; border-bottom: 1px solid var(--borda); }
-  .parcela select { grid-column: 2 / 4; }
+  /* Celular: valor ocupa a linha toda (fácil de tocar e editar), data e forma embaixo */
+  .parcela {
+    grid-template-columns: 1.5rem 1fr 1fr auto;
+    grid-template-areas: 'num valor valor remover' '. venc forma forma' '. pago pago pago';
+    padding-bottom: 0.75rem; border-bottom: 1px solid var(--borda);
+  }
+  .parcela .num { grid-area: num; font-size: 1rem; font-weight: 600; }
+  .parcela .valor { grid-area: valor; font-size: 1.15rem; font-weight: 600; }
+  .parcela input[type='date'] { grid-area: venc; }
+  .parcela select { grid-area: forma; }
+  .parcela .check { grid-area: pago; }
+  .parcela > button { grid-area: remover; padding: 0.5rem; }
 }
+
+.campo-data { display: flex; align-items: center; gap: 0.5rem; }
+.campo-data input { flex: 1; min-width: 0; }
+.dia-semana { flex: none; background: var(--rosa-claro); color: var(--rosa-escuro); border: 1px solid var(--rosa-medio); border-radius: 999px; padding: 0.3rem 0.7rem; font-size: 0.85rem; font-weight: 600; }
+.dia-semana.fds { background: var(--rosa-escuro); color: #fff; border-color: var(--rosa-escuro); }
 
 .painel { display: grid; grid-template-columns: 1fr 1fr; gap: 1.25rem; }
 @media (max-width: 760px) { .painel { grid-template-columns: 1fr; } }
