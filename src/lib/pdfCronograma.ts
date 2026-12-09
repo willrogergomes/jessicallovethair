@@ -34,7 +34,7 @@ async function carregarFontes(doc: JsPDF) {
   const fontes: [string, string, string][] = [
     ['Raleway-Regular.ttf', 'Raleway', 'normal'],
     ['Raleway-Bold.ttf', 'Raleway', 'bold'],
-    ['MrsSaintDelafield-Regular.ttf', 'Cursiva', 'normal'],
+    ['Allura-Regular.ttf', 'Cursiva', 'normal'],
   ]
   const dados = await Promise.all(fontes.map(([arq]) => base64(`/fonts/${arq}`)))
   fontes.forEach(([arq, nome, estilo], i) => {
