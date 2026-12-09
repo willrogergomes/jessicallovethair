@@ -36,3 +36,10 @@ const fmtDataCurta = new Intl.DateTimeFormat('pt-BR', { weekday: 'short', day: '
 export const dataBR = (iso: string | null | undefined) => (iso ? fmtData.format(deISO(iso)) : '')
 export const dataCurta = (iso: string) => fmtDataCurta.format(deISO(iso))
 export const hora = (h: string | null | undefined) => (h ? h.slice(0, 5) : '')
+
+const fmtDiaSemana = new Intl.DateTimeFormat('pt-BR', { weekday: 'long' })
+/** "Sábado", "Segunda-feira"… */
+export const diaDaSemana = (iso: string) => {
+  const t = fmtDiaSemana.format(deISO(iso))
+  return t.charAt(0).toUpperCase() + t.slice(1)
+}

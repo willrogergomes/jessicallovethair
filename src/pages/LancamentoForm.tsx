@@ -5,6 +5,7 @@ import { hojeISO, somarMeses } from '../lib/datas'
 import { lerValor, reais, valorCampo } from '../lib/dinheiro'
 import { buscarLancamento, excluirLancamento, FORMAS, gerarParcelas, parcelasAteEvento, salvarLancamento, type Forma, type Parcela } from '../lib/financeiro'
 import { listarPessoas, ROTULO_TIPO, type Pessoa } from '../lib/pessoas'
+import CampoData from '../components/CampoData'
 
 export default function LancamentoForm() {
   const { id } = useParams()
@@ -25,7 +26,7 @@ export default function LancamentoForm() {
   const [dataSinal, setDataSinal] = useState(hoje)
   const [formaSinal, setFormaSinal] = useState<Forma>('pix')
   const [sinalPago, setSinalPago] = useState(true)
-  const [nParcelas, setNParcelas] = useState(1)
+  const [nParcelas, setNParcelas] = useState('1')
   const [primeiro, setPrimeiro] = useState(somarMeses(hoje, 1))
   const [forma, setForma] = useState<Forma>('pix')
   const [parcelas, setParcelas] = useState<Parcela[]>([])
@@ -71,7 +72,7 @@ export default function LancamentoForm() {
   }
 
   function ateOEvento() {
-    if (dataEvento) setNParcelas(parcelasAteEvento(primeiro, dataEvento))
+    if (dataEvento) setNParcelas(String(parcelasAteEvento(primeiro, dataEvento)))
   }
 
   function gerar() {
@@ -82,7 +83,7 @@ export default function LancamentoForm() {
         dataSinal,
         formaSinal,
         sinalPago,
-        parcelas: nParcelas,
+        parcelas: Math.min(Math.max(Math.trunc(Number(nParcelas)) || 1, 1), 60),
         primeiroVencimento: primeiro,
         forma,
         dataEvento: dataEvento || null,
@@ -166,7 +167,7 @@ export default function LancamentoForm() {
           <div className="linha">
             <label>
               Data do evento / curso
-              <input type="date" value={dataEvento} onChange={(e) => setDataEvento(e.target.value)} />
+              <CampoData value={dataEvento} onChange={(e) => setDataEvento(e.target.value)} />
             </label>
             <label>
               Valor (R$) *
@@ -191,7 +192,7 @@ export default function LancamentoForm() {
             </label>
             <label>
               Data do sinal
-              <input type="date" value={dataSinal} onChange={(e) => setDataSinal(e.target.value)} />
+              <CampoData value={dataSinal} onChange={(e) => setDataSinal(e.target.value)} />
             </label>
             <label>
               Forma do sinal
@@ -204,11 +205,11 @@ export default function LancamentoForm() {
           <div className="linha">
             <label>
               Nº de parcelas do restante
-              <input type="number" min={1} max={60} value={nParcelas} onChange={(e) => setNParcelas(Number(e.target.value) || 1)} />
+              <input inputMode="numeric" value={nParcelas} onChange={(e) => setNParcelas(e.target.value.replace(/\D/g, '').slice(0, 2))} onBlur={() => !nParcelas && setNParcelas('1')} />
             </label>
             <label>
               1º vencimento
-              <input type="date" value={primeiro} onChange={(e) => setPrimeiro(e.target.value)} />
+              <CampoData value={primeiro} onChange={(e) => setPrimeiro(e.target.value)} />
             </label>
             <label>
               Forma das parcelas
@@ -234,7 +235,7 @@ export default function LancamentoForm() {
               {parcelas.map((p, i) => (
                 <div key={i} className="parcela">
                   <span className="num">{i + 1}</span>
-                  <input aria-label="Valor" inputMode="decimal" defaultValue={valorCampo(p.valor)} key={`${i}-${p.valor}`} onBlur={(e) => mudarParcela(i, { valor: lerValor(e.target.value) })} />
+                  <input aria-label="Valor" className="valor" inputMode="decimal" defaultValue={valorCampo(p.valor)} key={`${i}-${p.valor}`} onBlur={(e) => mudarParcela(i, { valor: lerValor(e.target.value) })} />
                   <input aria-label="Vencimento" type="date" value={p.vencimento} onChange={(e) => mudarParcela(i, { vencimento: e.target.value })} />
                   <SelectForma valor={p.forma} aoMudar={(f) => mudarParcela(i, { forma: f })} />
                   <label className="check pequeno">

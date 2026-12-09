@@ -4,6 +4,7 @@ import { atendimentoVazio, buscarAtendimento, CATEGORIAS, excluirAtendimento, sa
 import { listarCursos, type Curso } from '../lib/cursos'
 import { hojeISO } from '../lib/datas'
 import { listarPessoas, ROTULO_TIPO, type Pessoa } from '../lib/pessoas'
+import CampoData from '../components/CampoData'
 
 export default function AtendimentoForm() {
   const { id } = useParams()
@@ -101,7 +102,7 @@ export default function AtendimentoForm() {
           <div className="linha">
             <label>
               Data *
-              <input required type="date" value={d.data} onChange={(e) => campo('data', e.target.value)} />
+              <CampoData required value={d.data} onChange={(e) => campo('data', e.target.value)} />
             </label>
             <label>
               Início
