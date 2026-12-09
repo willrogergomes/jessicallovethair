@@ -30,6 +30,13 @@ export interface Pessoa {
   cidade: string | null
   uf: string | null
   observacoes: string | null
+  evento_local_nome: string | null
+  evento_cep: string | null
+  evento_logradouro: string | null
+  evento_numero: string | null
+  evento_bairro: string | null
+  evento_cidade: string | null
+  evento_uf: string | null
   created_at: string
   updated_at: string
 }
@@ -53,6 +60,31 @@ export const pessoaVazia: PessoaInput = {
   cidade: null,
   uf: null,
   observacoes: null,
+  evento_local_nome: null,
+  evento_cep: null,
+  evento_logradouro: null,
+  evento_numero: null,
+  evento_bairro: null,
+  evento_cidade: null,
+  evento_uf: null,
+}
+
+const juntar = (rua: string | null, numero: string | null, bairro: string | null, cidade: string | null, uf: string | null) =>
+  [rua && `${rua}${numero ? `, ${numero}` : ''}`, bairro, cidade && `${cidade}${uf ? ` - ${uf}` : ''}`].filter(Boolean).join(', ')
+
+/** Endereço residencial em uma linha. */
+export const enderecoResidencial = (p: Pessoa) => juntar(p.logradouro, p.numero, p.bairro, p.cidade, p.uf)
+
+/** Endereço do local do evento em uma linha (sem o nome do local). */
+export const enderecoEvento = (p: Pessoa) => juntar(p.evento_logradouro, p.evento_numero, p.evento_bairro, p.evento_cidade, p.evento_uf)
+
+/** Local do evento para mostrar: "Nome do local – endereço". */
+export const localEvento = (p: Pessoa) => [p.evento_local_nome, enderecoEvento(p)].filter(Boolean).join(' – ')
+
+export async function cronogramasDaPessoa(pessoaId: string) {
+  const { data, error } = await supabase.from('cronogramas').select('id, titulo, data, local, itens').eq('pessoa_id', pessoaId).order('data', { ascending: false, nullsFirst: true })
+  if (error) throw error
+  return data as { id: string; titulo: string; data: string | null; local: string | null; itens: unknown[] }[]
 }
 
 export async function listarPessoas(): Promise<Pessoa[]> {

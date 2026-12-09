@@ -58,3 +58,9 @@ npm run dev
    - `VITE_SUPABASE_URL` = Project URL do Supabase
    - `VITE_SUPABASE_ANON_KEY` = chave *anon public* do Supabase
 4. Deploy. As rotas do app funcionam ao recarregar graças ao `not_found_handling` do `wrangler.jsonc`.
+
+## Local do evento e km automático
+- A ficha da cliente (exceto alunas) tem **Local do evento** (nome do local, CEP e endereço), que pode ser atualizado se ela fechar outro evento. A ficha também lista os **cronogramas** dela e terá os **contratos**.
+- No **Deslocamento**, escolher a cliente puxa o local do evento (ou a casa dela) e o botão **Calcular km** busca a distância de carro sozinho, de graça e sem chave:
+  - [ViaCEP](https://viacep.com.br) para CEP, [Nominatim/OpenStreetMap](https://nominatim.org) para achar o endereço no mapa (máx. 1 consulta/s) e o servidor público do [OSRM](https://project-osrm.org) para a rota.
+  - São serviços comunitários sem garantia. Se falharem, os km podem ser digitados à mão ou conferidos no Google Maps.

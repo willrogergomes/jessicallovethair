@@ -1,7 +1,8 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { Link, useNavigate, useParams } from 'react-router-dom'
+import { dataBR } from '../lib/datas'
 import { buscarCep, cpfValido, mascaraCep, mascaraCpf, mascaraTelefone } from '../lib/formatos'
-import { buscarPessoa, excluirPessoa, pessoaVazia, ROTULO_TIPO, salvarPessoa, TIPOS, type PessoaInput, type TipoPessoa } from '../lib/pessoas'
+import { buscarPessoa, cronogramasDaPessoa, excluirPessoa, pessoaVazia, ROTULO_TIPO, salvarPessoa, TIPOS, type PessoaInput, type TipoPessoa } from '../lib/pessoas'
 
 type Campo = Exclude<keyof PessoaInput, 'tipo'>
 
@@ -12,6 +13,7 @@ export default function PessoaForm() {
   const [carregando, setCarregando] = useState(Boolean(id))
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [cronogramas, setCronogramas] = useState<Awaited<ReturnType<typeof cronogramasDaPessoa>>>([])
 
   useEffect(() => {
     if (!id) return
@@ -19,6 +21,7 @@ export default function PessoaForm() {
       .then(({ id: _i, created_at: _c, updated_at: _u, ...resto }) => setDados(resto))
       .catch((e) => setErro(e.message))
       .finally(() => setCarregando(false))
+    cronogramasDaPessoa(id).then(setCronogramas).catch(() => {})
   }, [id])
 
   const valor = (campo: Campo) => dados[campo] ?? ''
@@ -27,6 +30,18 @@ export default function PessoaForm() {
   async function aoSairDoCep() {
     const end = await buscarCep(dados.cep ?? '')
     if (end) setDados((d) => ({ ...d, logradouro: end.logradouro || d.logradouro, bairro: end.bairro || d.bairro, cidade: end.cidade, uf: end.uf }))
+  }
+
+  async function aoSairDoCepEvento() {
+    const end = await buscarCep(dados.evento_cep ?? '')
+    if (end)
+      setDados((d) => ({
+        ...d,
+        evento_logradouro: end.logradouro || d.evento_logradouro,
+        evento_bairro: end.bairro || d.evento_bairro,
+        evento_cidade: end.cidade,
+        evento_uf: end.uf,
+      }))
   }
 
   async function salvar(e: FormEvent) {
@@ -122,10 +137,61 @@ export default function PessoaForm() {
           </div>
         </fieldset>
 
+        {dados.tipo !== 'aluna' && (
+          <fieldset>
+            <legend>Local do evento</legend>
+            <small className="suave">Usado no deslocamento e nos cronogramas. Se ela fechar outro evento, é só atualizar aqui.</small>
+            {texto('evento_local_nome', 'Nome do local', { placeholder: 'Salão, igreja, hotel…' })}
+            <div className="linha">
+              <label>
+                CEP
+                <input inputMode="numeric" value={valor('evento_cep')} onChange={(e) => definir('evento_cep', mascaraCep(e.target.value))} onBlur={aoSairDoCepEvento} placeholder="00000-000" />
+              </label>
+              {texto('evento_numero', 'Número')}
+            </div>
+            {texto('evento_logradouro', 'Rua / Avenida / Estrada')}
+            <div className="linha">
+              {texto('evento_bairro', 'Bairro')}
+              {texto('evento_cidade', 'Cidade')}
+              {texto('evento_uf', 'UF', { maxLength: 2 }, (v) => v.toUpperCase())}
+            </div>
+          </fieldset>
+        )}
+
         <fieldset>
           <legend>Observações</legend>
           <textarea rows={4} value={valor('observacoes')} onChange={(e) => definir('observacoes', e.target.value)} />
         </fieldset>
+
+        {id && (
+          <fieldset>
+            <legend>Cronogramas</legend>
+            {cronogramas.length === 0 && <small className="suave">Nenhum cronograma para ela ainda.</small>}
+            <ul className="lista">
+              {cronogramas.map((c) => (
+                <li key={c.id}>
+                  <Link to={`/cronogramas/${c.id}`} className="cartao item">
+                    <div>
+                      <strong>{c.titulo}</strong>
+                      <small className="suave">{[dataBR(c.data), c.local].filter(Boolean).join(' · ')}</small>
+                    </div>
+                    <span className="etiqueta">{c.itens.length} horários</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <Link to={`/cronogramas/novo?pessoa=${id}`} className="botao">
+              + Novo cronograma para ela
+            </Link>
+          </fieldset>
+        )}
+
+        {id && (
+          <fieldset>
+            <legend>Contratos</legend>
+            <small className="suave">Os contratos gerados para ela vão aparecer aqui quando o modelo de contrato estiver pronto.</small>
+          </fieldset>
+        )}
 
         {erro && <p className="erro">{erro}</p>}
         <div className="acoes">

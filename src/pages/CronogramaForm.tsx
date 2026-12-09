@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { buscarCronograma, cronogramaVazio, excluirCronograma, MODELO_NOIVA, ordenarItens, salvarCronograma, type CronogramaInput, type ItemCronograma } from '../lib/cronogramas'
 import { baixarArquivo, gerarPdfCronograma, telefoneWhatsApp, textoCronograma } from '../lib/pdfCronograma'
-import { listarPessoas, ROTULO_TIPO, type Pessoa } from '../lib/pessoas'
+import { listarPessoas, localEvento, ROTULO_TIPO, type Pessoa } from '../lib/pessoas'
 
 export default function CronogramaForm() {
   const { id } = useParams()
   const navegar = useNavigate()
+  const [busca] = useSearchParams()
   const [d, setD] = useState<CronogramaInput>(cronogramaVazio())
   const [pessoas, setPessoas] = useState<Pessoa[]>([])
   const [erro, setErro] = useState<string | null>(null)
@@ -15,12 +16,19 @@ export default function CronogramaForm() {
   const [pronto, setPronto] = useState<{ arquivo: File; texto: string } | null>(null)
 
   useEffect(() => {
-    listarPessoas().then(setPessoas).catch(() => {})
+    listarPessoas()
+      .then((lista) => {
+        setPessoas(lista)
+        // Vindo da ficha da cliente: já começa com ela escolhida
+        const pid = busca.get('pessoa')
+        if (!id && pid) preencherComPessoa(lista.find((p) => p.id === pid))
+      })
+      .catch(() => {})
     if (id)
       buscarCronograma(id)
         .then(({ id: _i, pessoas: _p, ...resto }) => setD(resto))
         .catch((e) => setErro(e.message))
-  }, [id])
+  }, [id]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const campo = <K extends keyof CronogramaInput>(k: K, v: CronogramaInput[K]) => setD((x) => ({ ...x, [k]: v }))
   const mudarItem = (i: number, c: Partial<ItemCronograma>) => setD((x) => ({ ...x, itens: x.itens.map((it, j) => (j === i ? { ...it, ...c } : it)) }))
@@ -31,9 +39,19 @@ export default function CronogramaForm() {
       return { ...x, itens: [...x.itens, { hora: ultima ? somarMinutos(ultima, 30) : '', descricao: '' }] }
     })
 
+  function preencherComPessoa(p: Pessoa | undefined) {
+    if (!p) return
+    setD((x) => ({
+      ...x,
+      pessoa_id: p.id,
+      titulo: x.titulo || `Dia ${p.tipo === 'noiva' ? 'da noiva' : 'do evento'} – ${p.nome.split(' ')[0]}`,
+      local: x.local || localEvento(p) || null,
+    }))
+  }
+
   function escolherPessoa(pid: string) {
-    const p = pessoas.find((x) => x.id === pid)
-    setD((x) => ({ ...x, pessoa_id: pid || null, titulo: x.titulo || (p ? `Dia ${p.tipo === 'noiva' ? 'da noiva' : 'do evento'} – ${p.nome.split(' ')[0]}` : '') }))
+    if (!pid) return setD((x) => ({ ...x, pessoa_id: null }))
+    preencherComPessoa(pessoas.find((x) => x.id === pid))
   }
 
   const limpo = (): CronogramaInput => ({ ...d, titulo: d.titulo.trim(), itens: ordenarItens(d.itens.filter((i) => i.descricao.trim() || i.hora)) })
