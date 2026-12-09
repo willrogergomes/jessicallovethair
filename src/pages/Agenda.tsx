@@ -11,7 +11,16 @@ const DIAS_SEMANA = ['DOM', 'SEG', 'TER', 'QUA', 'QUI', 'SEX', 'SÁB']
 const ALTURA_HORA = 48 // px
 const HORA_INICIAL_VISIVEL = 7
 
-type Modo = 'semana' | 'mes'
+type Modo = 'lista' | 'semana' | 'mes'
+const DIAS_LISTA = 28
+const DIA_ABREV = ['DOM.', 'SEG.', 'TER.', 'QUA.', 'QUI.', 'SEX.', 'SÁB.']
+
+function modoInicial(): Modo {
+  const salvo = localStorage.getItem('agenda-modo')
+  if (salvo === 'lista' || salvo === 'semana' || salvo === 'mes') return salvo
+  // Celular: lista no estilo "Programação" do Google; computador: grade da semana
+  return window.matchMedia('(max-width: 620px)').matches ? 'lista' : 'semana'
+}
 
 /** Item da agenda: do app ou só do Google. */
 interface Item {
@@ -86,10 +95,10 @@ function Evento({ item, estilo, compacto }: { item: Item; estilo?: React.CSSProp
   const conteudo = (
     <>
       <strong>{item.titulo}</strong>
-      {!compacto && item.inicio && (
+      {!compacto && (
         <small>
-          {item.inicio}
-          {item.fim ? `–${item.fim}` : ''}
+          {item.inicio ? `${item.inicio}${item.fim ? ` – ${item.fim}` : ''}` : 'Dia todo'}
+          {item.subtitulo && <span className="sub"> · {item.subtitulo}</span>}
         </small>
       )}
     </>
@@ -110,7 +119,7 @@ export default function Agenda() {
   const hoje = hojeISO()
   const navegar = useNavigate()
   const [busca, setBusca] = useSearchParams()
-  const [modo, setModo] = useState<Modo>(() => (localStorage.getItem('agenda-modo') === 'mes' ? 'mes' : 'semana'))
+  const [modo, setModo] = useState<Modo>(modoInicial)
   const [dia, setDia] = useState(hoje)
   const [atendimentos, setAtendimentos] = useState<Atendimento[]>([])
   const [doGoogleLista, setDoGoogleLista] = useState<EventoGoogle[]>([])
@@ -123,6 +132,7 @@ export default function Agenda() {
 
   // Período visível
   const [de, ate] = useMemo(() => {
+    if (modo === 'lista') return [dia, somarDias(dia, DIAS_LISTA - 1)]
     if (modo === 'semana') {
       const ini = inicioDaSemana(dia)
       return [ini, somarDias(ini, 6)]
@@ -178,6 +188,7 @@ export default function Agenda() {
   }, [itens])
 
   const andar = (delta: number) => {
+    if (modo === 'lista') return setDia(somarDias(dia, DIAS_LISTA * delta))
     if (modo === 'semana') return setDia(somarDias(dia, 7 * delta))
     const d = deISO(dia)
     setDia(paraISO(new Date(d.getFullYear(), d.getMonth() + delta, 1)))
@@ -249,6 +260,9 @@ export default function Agenda() {
         </button>
         <strong className="periodo">{tituloPeriodo}</strong>
         <div className="alternar">
+          <button className={modo === 'lista' ? 'ativo' : ''} onClick={() => setModo('lista')}>
+            Lista
+          </button>
           <button className={modo === 'semana' ? 'ativo' : ''} onClick={() => setModo('semana')}>
             Semana
           </button>
@@ -258,7 +272,9 @@ export default function Agenda() {
         </div>
       </div>
 
-      {modo === 'semana' ? (
+      {modo === 'lista' ? (
+        <Programacao de={de} hoje={hoje} porDia={porDia} />
+      ) : modo === 'semana' ? (
         <div className="cartao semana">
           <div className="semana-cab">
             <span />
@@ -392,5 +408,51 @@ export default function Agenda() {
         )}
       </div>
     </section>
+  )
+}
+
+const mesLongo = new Intl.DateTimeFormat('pt-BR', { month: 'long' })
+const mesCurto = new Intl.DateTimeFormat('pt-BR', { month: 'short' })
+
+/** "DEZEMBRO 14 – 20" ou "DEZ. 28 – JAN. 3" */
+function rotuloSemana(ini: string) {
+  const a = deISO(ini)
+  const b = deISO(somarDias(ini, 6))
+  const texto = a.getMonth() === b.getMonth() ? `${mesLongo.format(a)} ${a.getDate()} – ${b.getDate()}` : `${mesCurto.format(a)} ${a.getDate()} – ${mesCurto.format(b)} ${b.getDate()}`
+  return texto.toUpperCase()
+}
+
+/** Lista de compromissos por dia, como a "Programação" do Google Agenda no celular. */
+function Programacao({ de, hoje, porDia }: { de: string; hoje: string; porDia: Map<string, Item[]> }) {
+  const dias = Array.from({ length: DIAS_LISTA }, (_, i) => somarDias(de, i))
+  const blocos: { semana: string; dias: string[] }[] = []
+  for (const d of dias) {
+    const semana = somarDias(d, -((deISO(d).getDay() + 6) % 7)) // semanas de segunda a domingo, como no Google
+    if (blocos.at(-1)?.semana !== semana) blocos.push({ semana, dias: [] })
+    if (porDia.has(d) || d === hoje) blocos.at(-1)!.dias.push(d)
+  }
+  return (
+    <div className="programacao">
+      {blocos.map((b, i) => (
+        <div key={b.semana} className="prog-semana">
+          {(i > 0 || b.semana === de) && <p className="prog-rotulo">{rotuloSemana(b.semana)}</p>}
+          {b.dias.length === 0 && <p className="prog-vazio">Nada marcado nesta semana.</p>}
+          {b.dias.map((d) => (
+            <div key={d} className={['prog-dia', d === hoje && 'hoje'].filter(Boolean).join(' ')}>
+              <Link to={`/agenda/novo?data=${d}`} className="prog-data" title="Novo atendimento neste dia">
+                <small>{DIA_ABREV[deISO(d).getDay()]}</small>
+                <b>{Number(d.slice(8))}</b>
+              </Link>
+              <div className="prog-itens">
+                {(porDia.get(d) ?? []).length === 0 && <p className="prog-vazio">Nada marcado hoje.</p>}
+                {(porDia.get(d) ?? []).map((item) => (
+                  <Evento key={item.chave} item={item} />
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      ))}
+    </div>
   )
 }

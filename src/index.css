@@ -277,3 +277,22 @@ a.botao { align-self: flex-start; }
 .google-agenda { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
 .google-agenda > div { display: flex; flex-direction: column; gap: 0.2rem; }
 @media (max-width: 520px) { .google-agenda { flex-direction: column; align-items: stretch; } }
+
+/* Agenda: lista por dia, como a "Programação" do Google Agenda */
+.programacao { display: flex; flex-direction: column; gap: 0.25rem; }
+.prog-rotulo { margin: 1rem 0 0.5rem 4rem; font-size: 0.78rem; letter-spacing: 0.04em; color: var(--suave); }
+.prog-semana:first-child .prog-rotulo { margin-top: 0.25rem; }
+.prog-vazio { margin: 0 0 0.5rem 4rem; font-size: 0.85rem; color: var(--suave); }
+.prog-itens .prog-vazio { margin: 0.4rem 0; }
+.prog-dia { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+.prog-data { display: flex; flex-direction: column; align-items: center; color: var(--texto); padding-top: 0.2rem; }
+.prog-data small { font-size: 0.72rem; color: var(--suave); }
+.prog-data b { font-size: 1.4rem; font-weight: 500; width: 2.3rem; height: 2.3rem; line-height: 2.3rem; text-align: center; border-radius: 50%; }
+.prog-dia.hoje .prog-data small { color: var(--rosa-escuro); font-weight: 700; }
+.prog-dia.hoje .prog-data b { background: var(--rosa-escuro); color: var(--branco); }
+.prog-itens { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+.prog-itens .evento { position: static; border-radius: 10px; padding: 0.6rem 0.85rem; font-size: 0.95rem; line-height: 1.35; border: 0; }
+.prog-itens .evento strong { white-space: normal; font-weight: 500; }
+.prog-itens .evento small { white-space: normal; font-size: 0.88rem; display: block; }
+.evento .sub { opacity: 0.85; }
+.semana .evento .sub { display: none; }
