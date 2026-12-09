@@ -109,14 +109,17 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   doc.setTextColor(...CREME)
   doc.setFont('Cursiva', 'normal')
   const nome = nomeCapa(c.pessoas?.nome ?? c.titulo)
-  let tamanhoNome = 46
+  // Medidas tiradas do PDF original do Canva (nome ~135 mm de largura, data ~71 mm)
+  let tamanhoNome = 84
   doc.setFontSize(tamanhoNome)
-  while (doc.getTextWidth(nome) > L - 40 && tamanhoNome > 24) doc.setFontSize(--tamanhoNome)
-  doc.text(nome, L / 2, 128, { align: 'center' })
+  while (doc.getTextWidth(nome) > 140 && tamanhoNome > 30) doc.setFontSize(--tamanhoNome)
+  doc.text(nome, L / 2, 147, { align: 'center' })
   const dc = dataCapa(c.data, c.hora)
   if (dc) {
-    doc.setFontSize(24)
-    doc.text(dc, L / 2, 140, { align: 'center' })
+    let tamanhoData = 34
+    doc.setFontSize(tamanhoData)
+    while (doc.getTextWidth(dc) > 74 && tamanhoData > 16) doc.setFontSize(--tamanhoData)
+    doc.text(dc, L / 2, 162, { align: 'center' })
   }
 
   // Página 2: igual à base
@@ -125,34 +128,34 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
 
   // Página 3: local da produção, título e linha do tempo
   const itens = ordenarItens(c.itens)
-  const xPonto = 30
-  const xTexto = 37
+  const xPonto = 31.6
+  const xTexto = 37.7
   const largura = L - xTexto - 18
-  const tamanho = 9.5
-  const alturaLinha = 4.6
+  const tamanho = 12.6
+  const alturaLinha = 5.6
   const local = c.pessoas?.evento_local_nome || c.local
 
   const comecarPagina3 = (primeira: boolean) => {
     doc.addPage()
     doc.setTextColor(...MARROM)
-    let y = 31
+    let y = 32.5
     if (primeira && local) {
-      const linhas = quebrar(doc, [{ t: 'Local da produção: ', negrito: true }, { t: local, negrito: true }], L - 50, 10)
+      const linhas = quebrar(doc, [{ t: 'Local da produção: ', negrito: true }, { t: local, negrito: true }], L - 50, 12.6)
       for (const ln of linhas) {
         doc.setFont('Raleway', 'bold')
-        doc.setFontSize(10)
+        doc.setFontSize(12.6)
         doc.text(ln.map((t) => t.t).join(''), L / 2, y, { align: 'center' })
-        y += 5
+        y += 5.6
       }
     }
-    if (primeira) doc.addImage(titulo, 'PNG', 56, 52, 87, 87 * (62 / 266))
+    if (primeira) doc.addImage(titulo, 'PNG', 54.7, 45.2, 90.7, 90.7 * (392 / 1072))
     // detalhe decorativo do rodapé
     doc.setDrawColor(...BEGE)
-    doc.setLineWidth(0.35)
-    doc.line(120.5, 230, L, 230)
+    doc.setLineWidth(0.53)
+    doc.line(121, 231, L, 231)
     doc.setFillColor(...BEGE)
-    doc.circle(120.5, 230, 2.2, 'F')
-    return primeira ? 100 : 40
+    doc.circle(121, 231, 2.8, 'F')
+    return primeira ? 101.6 : 40
   }
 
   // Monta os blocos de texto e calcula o espaçamento para caber na página
@@ -169,11 +172,11 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
       tamanho,
     ),
   )
-  const limite = 215
+  const limite = 205
   let y = comecarPagina3(true)
   const alturaTotal = blocos.reduce((s, b) => s + b.length * alturaLinha, 0)
   const folga = blocos.length > 1 ? (limite - y - alturaTotal) / (blocos.length - 1) : 0
-  const espaco = Math.max(6, Math.min(18, folga))
+  const espaco = Math.max(6, Math.min(26, folga))
   let inicioLinha: number | null = null
   let fimLinha = y
 
@@ -192,22 +195,22 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
       fecharLinha()
       pontos.splice(0).forEach(([px, py]) => {
         doc.setFillColor(...BEGE)
-        doc.circle(px, py, 2, 'F')
+        doc.circle(px, py, 2.3, 'F')
       })
       y = comecarPagina3(false)
       inicioLinha = null
     }
     doc.setTextColor(...MARROM)
     linhas.forEach((ln, i) => escreverLinha(doc, ln, xTexto, y + i * alturaLinha, tamanho))
-    pontos.push([xPonto, y - 1.2])
-    if (inicioLinha === null) inicioLinha = y - 1.2
-    fimLinha = y - 1.2
+    pontos.push([xPonto, y - 1.6])
+    if (inicioLinha === null) inicioLinha = y - 1.6
+    fimLinha = y - 1.6
     y += altura + espaco
   })
   fecharLinha()
   pontos.forEach(([px, py]) => {
     doc.setFillColor(...BEGE)
-    doc.circle(px, py, 2, 'F')
+    doc.circle(px, py, 2.3, 'F')
   })
 
   if (c.observacoes) {
