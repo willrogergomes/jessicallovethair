@@ -1,4 +1,4 @@
-Raleway e Mrs Saint Delafield: SIL Open Font License 1.1 (Google Fonts).
+Raleway e Allura: SIL Open Font License 1.1 (Google Fonts).
 Raleway: Copyright 2010 The Raleway Project Authors.
-Mrs Saint Delafield: Copyright 2011 Alejandro Paul (Sudtipos).
+Allura: Copyright 2010 The Allura Project Authors (https://github.com/googlefonts/allura).
 Arquivos reduzidos aos caracteres latinos para uso no PDF do cronograma.
