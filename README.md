@@ -55,6 +55,7 @@ npm run dev
 1. Cloudflare > Workers & Pages > Create > *Import a repository* e escolha este repositório.
 2. **Production branch: `main`** · Build command: `npm run build` · Deploy command: `npx wrangler deploy` (usa o `wrangler.jsonc`).
    Só os pushes na `main` publicam o app. Se o painel apontar para outra branch, os merges não sobem.
+   O Git precisa estar conectado em **Settings > Build > Git repository**. Um merge feito com o Git desconectado não gera build: depois de reconectar, faça um novo push na `main`.
 3. Em **Settings > Build > Variables and secrets** (variáveis de *build*, não de runtime), adicione:
    - `VITE_SUPABASE_URL` = Project URL do Supabase
    - `VITE_SUPABASE_ANON_KEY` = chave *anon public* do Supabase
