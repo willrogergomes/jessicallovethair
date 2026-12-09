@@ -217,3 +217,82 @@ a.botao { align-self: flex-start; }
 .fundo-modal { position: fixed; inset: 0; background: rgba(61, 42, 46, 0.35); display: grid; place-items: center; padding: 1rem; z-index: 50; }
 .modal { width: min(360px, 100%); display: flex; flex-direction: column; gap: 0.5rem; }
 .modal p { margin: 0 0 0.5rem; }
+
+/* Agenda: visão de semana no estilo Google Agenda */
+.barra-agenda { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.75rem; flex-wrap: wrap; }
+.barra-agenda .seta { padding: 0.3rem 0.8rem; font-size: 1.2rem; line-height: 1; }
+.barra-agenda .periodo { font-size: 1.1rem; margin-left: 0.4rem; flex: 1; }
+.barra-agenda .periodo::first-letter { text-transform: uppercase; }
+.alternar { display: flex; border: 1px solid var(--borda); border-radius: 999px; overflow: hidden; }
+.alternar button { border: 0; border-radius: 0; padding: 0.35rem 0.9rem; background: var(--branco); }
+.alternar button.ativo { background: var(--rosa-escuro); color: var(--branco); }
+.aviso-agenda { margin: 0 0 0.75rem; }
+
+.semana { padding: 0; overflow: hidden; }
+.semana-cab, .semana-dia-inteiro, .semana-grade { display: grid; grid-template-columns: 3rem repeat(7, minmax(0, 1fr)); }
+.semana-cab { border-bottom: 1px solid var(--borda); }
+.cab-dia { border: 0; border-radius: 0; background: none; padding: 0.4rem 0 0.3rem; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cab-dia small { font-size: 0.68rem; color: var(--suave); letter-spacing: 0.03em; }
+.cab-dia b { font-size: 1.25rem; font-weight: 500; width: 2.1rem; height: 2.1rem; line-height: 2.1rem; border-radius: 50%; }
+.cab-dia.hoje small { color: var(--rosa-escuro); font-weight: 700; }
+.cab-dia.hoje b { background: var(--rosa-escuro); color: var(--branco); }
+.semana-dia-inteiro { border-bottom: 1px solid var(--borda); min-height: 1.6rem; }
+.semana-dia-inteiro > div { border-left: 1px solid var(--borda); padding: 2px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.semana-dia-inteiro .evento { position: static; }
+.rotulo-hora { font-size: 0.62rem; color: var(--suave); text-align: right; padding: 0.35rem 0.35rem 0 0; }
+.semana-corpo { max-height: min(70vh, 640px); overflow-y: auto; }
+.semana-grade { position: relative; }
+.horas { position: relative; }
+.horas span { position: absolute; right: 0.35rem; transform: translateY(-50%); font-size: 0.62rem; color: var(--suave); }
+.coluna {
+  position: relative; border-left: 1px solid var(--borda); cursor: pointer; min-width: 0;
+  background-image: linear-gradient(var(--borda) 1px, transparent 1px); background-size: 100% 48px;
+}
+.coluna.hoje { background-color: #fffafa; }
+.agora { position: absolute; left: 0; right: 0; height: 2px; background: var(--perigo); z-index: 2; pointer-events: none; }
+.agora::before { content: ''; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--perigo); }
+
+.evento {
+  position: absolute; z-index: 1; overflow: hidden; border-radius: 6px; padding: 2px 5px; font-size: 0.72rem; line-height: 1.25;
+  background: var(--rosa-escuro); color: var(--branco); border: 1px solid var(--branco); display: flex; flex-direction: column; text-decoration: none;
+}
+.evento strong { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.evento small { opacity: 0.9; white-space: nowrap; }
+.evento.teste { background: #c9707f; }
+.evento.curso { background: #6f53a3; }
+.evento.outro { background: #8a7a7d; }
+.evento.concluido { opacity: 0.75; }
+.evento.cancelado { opacity: 0.45; text-decoration: line-through; }
+.evento.de-google { background: #e3edf9; color: #1f4f86; border-color: #b9d0ee; }
+.etiqueta.google { background: #e3edf9; color: #1f4f86; }
+@media (max-width: 620px) {
+  .semana-cab, .semana-dia-inteiro, .semana-grade { grid-template-columns: 2.4rem repeat(7, minmax(0, 1fr)); }
+  .cab-dia b { font-size: 1rem; width: 1.8rem; height: 1.8rem; line-height: 1.8rem; }
+  .evento { font-size: 0.62rem; padding: 1px 3px; }
+  .evento strong { white-space: normal; overflow-wrap: normal; word-break: normal; hyphens: auto; }
+  .evento small { display: none; }
+  .barra-agenda .periodo { order: 5; flex-basis: 100%; margin: 0.25rem 0 0; }
+}
+
+.google-agenda { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1rem; }
+.google-agenda > div { display: flex; flex-direction: column; gap: 0.2rem; }
+@media (max-width: 520px) { .google-agenda { flex-direction: column; align-items: stretch; } }
+
+/* Agenda: lista por dia, como a "Programação" do Google Agenda */
+.programacao { display: flex; flex-direction: column; gap: 0.25rem; }
+.prog-rotulo { margin: 1rem 0 0.5rem 4rem; font-size: 0.78rem; letter-spacing: 0.04em; color: var(--suave); }
+.prog-semana:first-child .prog-rotulo { margin-top: 0.25rem; }
+.prog-vazio { margin: 0 0 0.5rem 4rem; font-size: 0.85rem; color: var(--suave); }
+.prog-itens .prog-vazio { margin: 0.4rem 0; }
+.prog-dia { display: grid; grid-template-columns: 3.4rem 1fr; gap: 0.6rem; margin-bottom: 1rem; }
+.prog-data { display: flex; flex-direction: column; align-items: center; color: var(--texto); padding-top: 0.2rem; }
+.prog-data small { font-size: 0.72rem; color: var(--suave); }
+.prog-data b { font-size: 1.4rem; font-weight: 500; width: 2.3rem; height: 2.3rem; line-height: 2.3rem; text-align: center; border-radius: 50%; }
+.prog-dia.hoje .prog-data small { color: var(--rosa-escuro); font-weight: 700; }
+.prog-dia.hoje .prog-data b { background: var(--rosa-escuro); color: var(--branco); }
+.prog-itens { display: flex; flex-direction: column; gap: 0.45rem; min-width: 0; }
+.prog-itens .evento { position: static; border-radius: 10px; padding: 0.6rem 0.85rem; font-size: 0.95rem; line-height: 1.35; border: 0; }
+.prog-itens .evento strong { white-space: normal; font-weight: 500; }
+.prog-itens .evento small { white-space: normal; font-size: 0.88rem; display: block; }
+.evento .sub { opacity: 0.85; }
+.semana .evento .sub { display: none; }

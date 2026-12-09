@@ -10,7 +10,7 @@ export default function AtendimentoForm() {
   const { id } = useParams()
   const [busca] = useSearchParams()
   const navegar = useNavigate()
-  const [d, setD] = useState<AtendimentoInput>(atendimentoVazio(busca.get('data') ?? hojeISO()))
+  const [d, setD] = useState<AtendimentoInput>(() => ({ ...atendimentoVazio(busca.get('data') ?? hojeISO()), hora_inicio: busca.get('hora') }))
   const [pessoas, setPessoas] = useState<Pessoa[]>([])
   const [cursos, setCursos] = useState<Curso[]>([])
   const [erro, setErro] = useState<string | null>(null)
@@ -21,7 +21,7 @@ export default function AtendimentoForm() {
     listarCursos().then(setCursos).catch(() => {})
     if (id)
       buscarAtendimento(id)
-        .then(({ id: _i, pessoas: _p, ...resto }) => setD(resto))
+        .then(({ id: _i, pessoas: _p, google_event_id: _g, ...resto }) => setD(resto))
         .catch((e) => setErro(e.message))
   }, [id])
 
@@ -37,7 +37,8 @@ export default function AtendimentoForm() {
     e.preventDefault()
     setSalvando(true)
     try {
-      await salvarAtendimento({ ...d, titulo: d.titulo.trim() }, id)
+      const aviso = await salvarAtendimento({ ...d, titulo: d.titulo.trim() }, id)
+      if (aviso) window.alert(aviso)
       voltar()
     } catch (e) {
       setErro((e as Error).message)
@@ -47,7 +48,8 @@ export default function AtendimentoForm() {
 
   async function excluir() {
     if (!id || !window.confirm('Excluir este atendimento?')) return
-    await excluirAtendimento(id)
+    const aviso = await excluirAtendimento(id)
+    if (aviso) window.alert(aviso)
     voltar()
   }
 

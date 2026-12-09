@@ -6,6 +6,16 @@
   // working directory name when running `supabase init`.
   "project_id": "jessicallovethair",
 
+  // Edge Functions publicadas pela integração do GitHub ao entrar na main.
+  // google-agenda recebe a volta do login do Google (sem JWT) e confere o login do app por conta própria.
+  "functions": {
+    "google-agenda": {
+      "enabled": true,
+      "verify_jwt": false,
+      "entrypoint": "./functions/google-agenda/index.ts"
+    }
+  },
+
   "api": {
     "enabled": true,
     // Port to use for the API URL.
