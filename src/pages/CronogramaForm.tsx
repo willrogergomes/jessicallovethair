@@ -12,6 +12,7 @@ export default function CronogramaForm() {
   const [pessoas, setPessoas] = useState<Pessoa[]>([])
   const [erro, setErro] = useState<string | null>(null)
   const [ocupado, setOcupado] = useState(false)
+  const [gerando, setGerando] = useState(false)
   // PDF pronto para compartilhar num segundo toque, quando o navegador exige
   const [pronto, setPronto] = useState<{ arquivo: File; texto: string } | null>(null)
 
@@ -79,21 +80,37 @@ export default function CronogramaForm() {
 
   /** Salva e monta o cronograma completo (com a cliente) para o PDF/WhatsApp. */
   async function prepararEnvio() {
+    setPronto(null)
     if (!d.titulo.trim()) {
       setErro('Dê um título ao cronograma antes de gerar o PDF.')
       return null
     }
     const novoId = await salvar()
     if (!novoId) return null
-    const pessoa = pessoas.find((p) => p.id === d.pessoa_id)
-    const c = { ...limpo(), id: novoId, pessoas: pessoa ? { nome: pessoa.nome, tipo: pessoa.tipo, evento_local_nome: pessoa.evento_local_nome } : null }
-    if (!id) navegar(`/cronogramas/${novoId}`, { replace: true })
-    return { c, pessoa, arquivo: await gerarPdfCronograma(c) }
+    setGerando(true)
+    try {
+      const pessoa = pessoas.find((p) => p.id === d.pessoa_id)
+      const c = { ...limpo(), id: novoId, pessoas: pessoa ? { nome: pessoa.nome, tipo: pessoa.tipo, evento_local_nome: pessoa.evento_local_nome } : null }
+      const arquivo = await gerarPdfCronograma(c)
+      if (!id) navegar(`/cronogramas/${novoId}`, { replace: true })
+      return { c, pessoa, arquivo, texto: textoCronograma(c) }
+    } catch (e) {
+      setErro(`Não consegui gerar o PDF: ${(e as Error).message}`)
+      return null
+    } finally {
+      setGerando(false)
+    }
   }
+
+  const podeCompartilhar = (arquivo: File) => Boolean(navigator.canShare?.({ files: [arquivo] }))
 
   async function gerarPdf() {
     const r = await prepararEnvio()
-    if (r) baixarArquivo(r.arquivo)
+    if (!r) return
+    baixarArquivo(r.arquivo)
+    // No celular (principalmente no app instalado do iPhone) o download nem sempre abre:
+    // deixa os botões prontos para abrir ou compartilhar num toque novo.
+    setPronto({ arquivo: r.arquivo, texto: r.texto })
   }
 
   async function compartilhar(arquivo: File, texto: string) {
@@ -108,16 +125,14 @@ export default function CronogramaForm() {
   }
 
   async function enviarWhatsApp() {
-    setPronto(null)
     const r = await prepararEnvio()
     if (!r) return
-    const texto = textoCronograma(r.c)
     // Celular: compartilha o próprio PDF (a Jessica escolhe o WhatsApp e o contato)
-    if (navigator.canShare?.({ files: [r.arquivo] })) return compartilhar(r.arquivo, texto)
+    if (podeCompartilhar(r.arquivo)) return compartilhar(r.arquivo, r.texto)
     // Computador: abre o WhatsApp com o texto do cronograma e baixa o PDF para anexar
     baixarArquivo(r.arquivo)
     const fone = telefoneWhatsApp(r.pessoa?.telefone)
-    window.open(`https://wa.me/${fone ?? ''}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener')
+    window.open(`https://wa.me/${fone ?? ''}?text=${encodeURIComponent(r.texto)}`, '_blank', 'noopener')
   }
 
   async function excluir() {
@@ -211,10 +226,15 @@ export default function CronogramaForm() {
         {erro && <p className="erro">{erro}</p>}
         {pronto && (
           <div className="cartao destaque item">
-            <span>PDF pronto para enviar.</span>
-            <button type="button" className="whatsapp" onClick={() => compartilhar(pronto.arquivo, pronto.texto)}>
-              Toque para compartilhar
+            <span>PDF pronto.</span>
+            <button type="button" onClick={() => baixarArquivo(pronto.arquivo)}>
+              Abrir PDF
             </button>
+            {podeCompartilhar(pronto.arquivo) && (
+              <button type="button" className="whatsapp" onClick={() => compartilhar(pronto.arquivo, pronto.texto)}>
+                Compartilhar
+              </button>
+            )}
           </div>
         )}
         <div className="acoes">
@@ -223,10 +243,10 @@ export default function CronogramaForm() {
               Excluir
             </button>
           )}
-          <button type="button" onClick={gerarPdf} disabled={ocupado}>
-            Baixar PDF
+          <button type="button" onClick={gerarPdf} disabled={ocupado || gerando}>
+            {gerando ? 'Gerando PDF…' : 'Baixar PDF'}
           </button>
-          <button type="button" className="whatsapp" onClick={enviarWhatsApp} disabled={ocupado}>
+          <button type="button" className="whatsapp" onClick={enviarWhatsApp} disabled={ocupado || gerando}>
             Enviar no WhatsApp
           </button>
           <button className="primario" disabled={ocupado}>
