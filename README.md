@@ -66,3 +66,32 @@ npm run dev
 - No **Deslocamento**, escolher a cliente puxa o local do evento (ou a casa dela) e o botão **Calcular km** busca a distância de carro sozinho, de graça e sem chave:
   - [ViaCEP](https://viacep.com.br) para CEP, [Nominatim/OpenStreetMap](https://nominatim.org) para achar o endereço no mapa (máx. 1 consulta/s) e o servidor público do [OSRM](https://project-osrm.org) para a rota.
   - São serviços comunitários sem garantia. Se falharem, os km podem ser digitados à mão ou conferidos no Google Maps.
+
+## Agenda e Google Agenda
+A Agenda abre na **visão de semana**, no estilo do Google Agenda: colunas por dia, horários e a linha da hora atual. Para marcar um atendimento, toque num horário vazio. A visão de **mês** continua disponível.
+
+Com o Google Agenda conectado:
+- Cada atendimento salvo no app é criado ou atualizado no Google Agenda da Jessica.
+- Um atendimento cancelado ou excluído no app sai de lá também.
+- Os eventos marcados direto no Google aparecem na agenda do app, em azul. Tocar num deles abre o evento no Google.
+- Os lembretes chegam pelo app Google Agenda no celular.
+
+A ligação é feita pela Edge Function `supabase/functions/google-agenda`, publicada pela integração do GitHub quando o código entra na `main`. O token do Google fica só no servidor, na tabela `google_conexoes`, que o app não consegue ler.
+
+### Configurar (uma vez)
+1. No [Google Cloud Console](https://console.cloud.google.com/), crie um projeto, por exemplo "Jessica Hair".
+2. Em **APIs e serviços > Biblioteca**, procure **Google Calendar API** e clique em **Ativar**.
+3. Em **Google Auth Platform** (tela de permissão OAuth):
+   - Tipo **Externo**, com o nome do app e o e-mail de suporte.
+   - Em **Público-alvo**, clique em **Publicar app** para colocá-lo **Em produção**. No modo "Teste", a conexão expira a cada 7 dias.
+   - Não precisa pedir a verificação do Google: o app é só da Jessica.
+4. Em **Clientes > Criar cliente**, escolha o tipo **Aplicativo da Web** e, em **URIs de redirecionamento autorizados**, adicione:
+   `https://<ref-do-projeto>.supabase.co/functions/v1/google-agenda`
+   O ref do projeto é o mesmo do Project URL do Supabase.
+5. Copie o **ID do cliente** e a **Chave secreta do cliente**. No Supabase, em **Edge Functions > Secrets**, crie:
+   - `GOOGLE_CLIENT_ID`
+   - `GOOGLE_CLIENT_SECRET`
+6. Depois do merge, confira em **Supabase > Edge Functions** se a função `google-agenda` aparece.
+7. No app, abra **Agenda > Conectar Google Agenda** e entre com a conta Google da Jessica:
+   - O Google avisa que o app não foi verificado. Toque em **Avançado > Acessar … (não seguro)** e permita o acesso à agenda.
+   - Os atendimentos de hoje em diante são copiados para o Google na hora.
