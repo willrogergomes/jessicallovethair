@@ -49,6 +49,8 @@ export interface DadosContrato {
   papel: string
   evento: { data: string | null; local: string; horario: string | null }
   servicos: string[]
+  /** Texto livre da Jessica: quantas acompanhantes e de que tipo (o valor já está no total) */
+  acompanhantes: string
   valorTotal: number
   formaTotal: string
   sinal: (Pagamento & { percentual: number }) | null
@@ -147,7 +149,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
         {
           rotulo: 'CLÁUSULA 3ª',
           texto: [n('Os serviços contratados compreendem:')],
-          itens: d.servicos.map((s, i) => ({ marcador: `${LETRAS[i]}.`, texto: [n(s)] })),
+          itens: servicosComAcompanhantes(d).map((s, i) => ({ marcador: `${LETRAS[i]}.`, texto: [n(s)] })),
           paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`Caso a ${P} queira modificar os serviços contratados e/ou solicitar uma segunda prévia, haverá renegociação dos valores originalmente combinados.`)] }],
         },
       ],
@@ -289,12 +291,25 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
   return { partes, secoes }
 }
 
+/**
+ * Lista de serviços com as acompanhantes logo depois do penteado da noiva.
+ * Decidido: campo livre na hora de gerar; o valor delas já está no total do financeiro.
+ */
+function servicosComAcompanhantes(d: DadosContrato): string[] {
+  const lista = [...d.servicos]
+  const texto = d.acompanhantes.trim()
+  if (!texto) return lista
+  const item = `Penteado completo para acompanhantes no dia do casamento: ${texto.replace(/[.;]\s*$/, '')}`
+  const i = lista.findIndex((s) => /^Penteado completo para NOIVA/i.test(s))
+  lista.splice(i >= 0 ? i + 1 : lista.length, 0, item)
+  return lista
+}
+
 /** Serviços sugeridos (os do modelo da Jessica); a lista é editável antes de gerar. */
 export const SERVICOS_PADRAO = [
   'Consultoria e assessoria para a Noiva no período que antecede o casamento',
   'Prévia do penteado da NOIVA com aproximadamente 03 (três) semanas de antecedência da data do casamento',
   'Auxílio pré-cerimônia conforme discriminado no orçamento enviado',
   'Penteado completo para NOIVA no dia do casamento, nos conformes estabelecidos na prévia',
-  'Penteado completo para 3 acompanhantes no dia do casamento sendo um infantil',
   'Deslocamento para o dia do casamento.',
 ]
