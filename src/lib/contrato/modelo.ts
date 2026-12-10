@@ -1,0 +1,285 @@
+/**
+ * Texto do contrato da Jessica, montado a partir do modelo dela (Canva) com os dados do app.
+ * Cada ajuste aprovado na revisão do modelo é aplicado aqui.
+ */
+import { reaisPorExtenso } from './extenso'
+
+/** Trecho de texto: negrito ou normal. */
+export type Trecho = { t: string; negrito?: boolean }
+export type Texto = Trecho[]
+
+export interface Clausula {
+  /** "CLÁUSULA 1ª" (sai em negrito, antes do texto) */
+  rotulo?: string
+  texto: Texto
+  /** Itens com marcador (A., B.… ou •) */
+  itens?: { marcador: string; texto: Texto }[]
+  /** Parágrafos da cláusula (§1º, Parágrafo único…) */
+  paragrafos?: Clausula[]
+}
+
+export interface Secao {
+  titulo?: string
+  clausulas: Clausula[]
+}
+
+export interface Parte {
+  nome: string
+  nacionalidade: string
+  estadoCivil?: string
+  profissao?: string
+  rg?: string
+  cpf?: string
+  endereco: string
+  email?: string
+  telefone?: string
+}
+
+export interface Pagamento {
+  valor: number
+  vencimento: string // AAAA-MM-DD
+  forma: string // "PIX", "cartão de crédito"…
+}
+
+export interface DadosContrato {
+  titulo: string
+  contratante: Parte
+  contratada: Parte
+  /** "NOIVA", "DEBUTANTE"… */
+  papel: string
+  evento: { data: string | null; local: string; horario: string | null }
+  servicos: string[]
+  valorTotal: number
+  formaTotal: string
+  sinal: (Pagamento & { percentual: number }) | null
+  parcelas: Pagamento[]
+  chavePix: string
+  regiaoDeslocamento: string
+  enderecoEspaco: string
+  cidadeAssinatura: string
+  dataAssinatura: string // AAAA-MM-DD
+}
+
+const reais = (v: number) => v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+const valorCompleto = (v: number) => `${reais(v)} (${reaisPorExtenso(v)})`
+export const dataBR = (iso: string) => iso.split('-').reverse().join('/')
+const horaTexto = (h: string) => {
+  const [hh, mm] = h.split(':')
+  return `Às ${hh}h${mm}`
+}
+const paragrafo = (n: number) => `§${n}º`
+const b = (t: string): Trecho => ({ t, negrito: true })
+const n = (t: string): Trecho => ({ t })
+
+function qualificacao(p: Parte): string {
+  return [
+    p.nacionalidade,
+    p.estadoCivil,
+    p.profissao,
+    p.rg && `portadora da cédula de identidade RG nº ${p.rg}`,
+    p.cpf && `inscrita no CPF/MF sob o nº ${p.cpf}`,
+    `residente e domiciliada a ${p.endereco}`,
+    p.email && `e-mail: ${p.email}`,
+    p.telefone && `telefone ${p.telefone}`,
+  ]
+    .filter(Boolean)
+    .join(', ')
+}
+
+const LETRAS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+
+export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: Secao[] } {
+  const P = d.papel
+  const ultimoVencimento = d.parcelas.length ? d.parcelas[d.parcelas.length - 1].vencimento : d.sinal?.vencimento ?? null
+
+  const partes: Clausula[] = [
+    { texto: [b('PARTES')] },
+    { texto: [b(`${P}: ${d.contratante.nome}`), n(`, ${qualificacao(d.contratante)} como contratante, e;`)] },
+    { texto: [b(`PENTEADISTA: ${d.contratada.nome.toUpperCase()}`), n(`, ${qualificacao(d.contratada)}, na qualidade de contratada.`)] },
+    { texto: [n('Têm de maneira justa e acordada o presente instrumento, ficando desde já aceito pelas cláusulas e condições abaixo descritas.')] },
+  ]
+
+  // Cláusula 4ª: valor, sinal e parcelas vêm do financeiro
+  const pagamento: Clausula[] = []
+  let p = 1
+  if (d.sinal) {
+    pagamento.push({
+      rotulo: paragrafo(p++),
+      texto: [n(`Como sinal de negócio, será pago na assinatura do contrato ${d.sinal.percentual}% do valor total, um importe de ${valorCompleto(d.sinal.valor)}, via ${d.sinal.forma}.`)],
+    })
+  }
+  if (d.parcelas.length === 1) {
+    const x = d.parcelas[0]
+    pagamento.push({ rotulo: paragrafo(p++), texto: [n(`O saldo restante, de ${valorCompleto(x.valor)}, será pago em ${dataBR(x.vencimento)} via ${x.forma}.`)] })
+  } else if (d.parcelas.length > 1) {
+    pagamento.push({
+      rotulo: paragrafo(p++),
+      texto: [n(`O saldo restante será pago em ${d.parcelas.length} parcelas, conforme abaixo:`)],
+      itens: d.parcelas.map((x, i) => ({ marcador: `${i + 1}.`, texto: [n(`${reais(x.valor)} em ${dataBR(x.vencimento)}, via ${x.forma}`)] })),
+    })
+  }
+  pagamento.push({ rotulo: paragrafo(p++), texto: [n('Os dados para pagamento são:')], itens: [{ marcador: '•', texto: [n(`PIX: ${d.chavePix}`)] }] })
+
+  const secoes: Secao[] = [
+    {
+      titulo: 'DO OBJETO E PRAZO',
+      clausulas: [
+        {
+          rotulo: 'CLÁUSULA 1ª',
+          texto: [n('O presente instrumento tem como objeto a '), b(`prestação de serviços de beleza à ${P}`), n(', os quais serão feitos com zelo e dedicação pela PENTEADISTA, conforme especificações do orçamento enviado.')],
+          paragrafos: [
+            {
+              rotulo: '§1º',
+              texto: [n(`Os serviços de beleza estão sendo contratados unicamente para o casamento da ${P}, conforme data e local abaixo:`)],
+              itens: [
+                { marcador: '•', texto: [n('data do casamento - '), b(d.evento.data ? dataBR(d.evento.data) : 'a definir')] },
+                { marcador: '•', texto: [n('local do casamento - '), b(d.evento.local || 'a definir')] },
+                { marcador: '•', texto: [n('horário de início da cerimônia - '), b(d.evento.horario ? horaTexto(d.evento.horario) : 'a definir')] },
+              ],
+            },
+          ],
+        },
+        {
+          rotulo: 'CLÁUSULA 2ª',
+          texto: [n(`O presente contrato vigorará a partir da data de sua assinatura, até o dia do casamento da ${P}, podendo, contudo, ser prorrogado de comum acordo, mediante termo aditivo, pelo tempo necessário à completa execução dos serviços.`)],
+          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n('Havendo prorrogação, todas as cláusulas e condições reputar-se-ão automaticamente prorrogadas e em plena vigência e eficácia.')] }],
+        },
+        {
+          rotulo: 'CLÁUSULA 3ª',
+          texto: [n('Os serviços contratados compreendem:')],
+          itens: d.servicos.map((s, i) => ({ marcador: `${LETRAS[i]}.`, texto: [n(s)] })),
+          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`Caso a ${P} queira modificar os serviços contratados e/ou solicitar uma segunda prévia, haverá renegociação dos valores originalmente combinados.`)] }],
+        },
+      ],
+    },
+    {
+      titulo: 'DA REMUNERAÇÃO E FORMAS DE PAGAMENTO',
+      clausulas: [
+        {
+          rotulo: 'CLÁUSULA 4ª',
+          texto: [n(`Como remuneração pelos serviços prestados, juntamente com o deslocamento incluso, a ${P} pagará à PENTEADISTA o valor total de `), b(valorCompleto(d.valorTotal)), n(`, via ${d.formaTotal}.`)],
+          paragrafos: pagamento,
+        },
+        {
+          rotulo: 'CLÁUSULA 5ª',
+          texto: [n(`No caso de mora (atraso) ou inadimplemento (descumprimento) quanto aos pagamentos acordados, a ${P} pagará o débito acrescido de juros de mora de 1% (um por cento) ao mês, correção monetária com base na variação do IGP-M/FVG, e multa moratória de 2% (dois por cento) sobre o valor do débito, sem prejuízo de outras incidências legais ou contratuais.`)],
+        },
+      ],
+    },
+    {
+      titulo: 'DESLOCAMENTO',
+      clausulas: [
+        {
+          rotulo: 'CLÁUSULA 6ª',
+          texto: [n(`No dia do casamento o deslocamento para ${d.regiaoDeslocamento} está incluso no valor deste contrato conforme orçamento enviado anteriormente.`)],
+        },
+      ],
+    },
+    {
+      titulo: 'DA PRÉVIA',
+      clausulas: [
+        {
+          rotulo: 'CLÁUSULA 7ª',
+          texto: [n(`Entende-se por prévia um teste da produção para o dia do casamento (penteado e/ou maquiagem), a fim de unir o estilo de beleza desejado pela ${P} com a expertise da PENTEADISTA, sendo realizada em média, com 3 (três) semanas de antecedência da data do evento no meu espaço - ${d.enderecoEspaco}.`)],
+          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`No dia da prévia, é aconselhado a ${P} a levar os acessórios que usará no casamento para harmonizar com a produção, tais como coroas, véus, brincos, colares, etc.`)] }],
+        },
+      ],
+    },
+    {
+      titulo: 'DAS OBRIGAÇÕES DAS PARTES',
+      clausulas: [
+        { rotulo: 'CLÁUSULA 8ª', texto: [n('Cabe à PENTEADISTA a prestação dos serviços de beleza com zelo e dedicação, fornecendo a mão de obra e os materiais necessários.')] },
+        {
+          rotulo: 'CLÁUSULA 9ª',
+          texto: [n(`Cabe à ${P}:`)],
+          itens: [
+            'Apresentar todas as informações necessárias ao cumprimento deste contrato;',
+            'Informar à PENTEADISTA eventuais alergias ou sensibilidades nos fios ou couro cabeludo que já tenha tido ou tenha atualmente;',
+            'Informar qualquer alteração na data, horário ou programação de seu casamento que possa influenciar na produção de beleza, ou na prévia;',
+            'Manter seus dados atualizados perante a PENTEADISTA, informando eventuais mudanças de telefone, endereço e e-mail, até a data do casamento;',
+            'Custear a alimentação para a PENTEADISTA no dia do casamento no período trabalhado;',
+            `Custear as despesas de deslocamento, hospedagem e alimentação da PENTEADISTA no dia do casamento para atendimentos fora de ${d.regiaoDeslocamento};`,
+            'Efetuar os pagamentos na forma e tempo ajustados;',
+          ].map((t, i) => ({ marcador: `${'abcdefghij'[i]}.`, texto: [n(t)] })),
+        },
+      ],
+    },
+    {
+      titulo: 'DO DESCUMPRIMENTO, MULTA E RESCISÃO',
+      clausulas: [
+        {
+          rotulo: 'CLÁUSULA 10ª',
+          texto: [n('Podem as partes rescindir este instrumento mediante comunicação prévia por escrito, via correspondência eletrônica, com 180 (cento e oitenta) dias de antecedência do evento a ser realizado, sem aplicação de multa contratual.')],
+          paragrafos: [
+            {
+              // Ajuste aprovado: a referência é a Cláusula 4ª (último vencimento), não a 5ª
+              rotulo: '§1º',
+              texto: [
+                n(
+                  `Caso os pagamentos acordados não ocorram até a data prevista na Cláusula 4ª${ultimoVencimento ? ` (último vencimento, em ${dataBR(ultimoVencimento)})` : ''}, o presente contrato é rescindido de plano, podendo ser tomadas as medidas legais cabíveis para a cobrança das pendências.`,
+                ),
+              ],
+            },
+            {
+              // Ajuste aprovado: era "Parágrafo único" ao lado de um §1º
+              rotulo: '§2º',
+              texto: [n(`O valor do sinal será retido caso a ${P} venha a rescindir este contrato. Caso a PENTEADISTA venha a rescindir o mesmo, o sinal será devolvido.`)],
+            },
+          ],
+        },
+        {
+          rotulo: 'CLÁUSULA 11ª',
+          texto: [n('Ajustam as partes multa contratual equivalente a 10% (dez por cento) do valor atualizado do contrato, a ser paga pela parte que infringir qualquer cláusula ou disposição do mesmo, sem prejuízo de eventuais perdas e danos.')],
+          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`Caso a PENTEADISTA não compareça ao casamento, a mesma deverá devolver o valor total deste contrato a ${P}.`)] }],
+        },
+        {
+          rotulo: 'CLÁUSULA 12ª',
+          texto: [n('Conforme a legislação vigente, na ocorrência de eventos de caso fortuito/força maior, as partes não poderão ser responsabilizadas pelo não cumprimento de suas obrigações. Neste caso, a parte impossibilitada deverá comunicar a outra o mais breve possível, por escrito, admitindo-se inclusive via eletrônica,da ocorrência do fortuito/força maior.')],
+        },
+        {
+          rotulo: 'CLÁUSULA 13ª',
+          texto: [n(`Nos termos da legislação vigente, em especial a Lei 14.046/2020, ocorrendo remanejamentoou cancelamento dos serviços ora contratados em razão do estado de calamidade pública reconhecido pelo Decreto nº 6 de 20/03/2020, é assegurado a ${P}:`)],
+          itens: [
+            {
+              marcador: 'a)',
+              texto: [n(`a remarcação de sua data (sem custos adicionais), mediante verificação de disponibilidade com a PENTEADISTA, devendo a ${P} comunicar sobre o remanejamento com 30 dias de antecedência da data original. Em caso de calamidade pública (art. 2º, §4º, Lei 14.046/2020) a ${P} deverá informar a PENTEADISTA o mais breve possivel sobre a remarcação.`)],
+            },
+            { marcador: 'b)', texto: [n('OU, a utilização dos serviços como crédito e/ou abatimento em até 12 (doze) meses, contados do fim do estado de calamidade pública (art. 2º, §4º, Lei 14.046/2020).')] },
+          ],
+        },
+      ],
+    },
+    {
+      titulo: 'DISPOSIÇÕES GERAIS',
+      clausulas: [
+        { rotulo: 'CLÁUSULA 14ª', texto: [n('A tolerância de qualquer das partes à eventual mora ou inadimplência não implicará em renúncia de direito, nem constituirá novação das obrigações assumidas neste contrato.')] },
+        {
+          rotulo: 'CLÁUSULA 15ª',
+          texto: [
+            n(
+              `Conforme a legislação vigente, através do presente contrato a ${P} concorda e autoriza, de forma livre e gratuita, por 10 (dez) anos, com possibilidade de prorrogação de comum acordo entre as partes, o uso de sua imagem (fixa ou em movimento) e voz, colhidas antes e/ou durante seu casamento, para uso e veiculação em todo e qualquer tipo de mídia existente e que venha a ser utilizada pela PENTEADISTA, incluindo, mas não se limitando a: redes sociais, sites, blogs, vídeos, revistas, podcasts, rádio, televisão, internet, materiais impressos, etc., sem limitação de número de inserções e reproduções, com fins publicitários, institucionais, comerciais, jornalísticos, por parte da PENTEADISTA.`,
+            ),
+          ],
+          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n('É obrigação da noiva fornecer as fotos profissionais à penteadista.')] }],
+        },
+        {
+          rotulo: 'CLÁUSULA 16ª',
+          texto: [n('Para fins deste instrumento entende-se como meios legítimos de comunicação: correspondência postal com AR (aviso de recebimento), e-mail, WhatsApp (inclusive áudios), mensagens em redes sociais e mensagens de texto de celular. Todos para os endereços e telefones constantes na qualificação das partes.')],
+        },
+        { rotulo: 'CLÁUSULA 17ª', texto: [n('As partes elegem o foro da Comarca de Curitiba-Paraná como competente para dirimir qualquer questão sobre este contrato, com renúncia a qualquer outro, por mais privilegiado que seja.')] },
+        { texto: [n('Por estarem as partes de pleno acordo, assinam o presente instrumento em 02 (duas) vias de igual teor, obrigando-se ao cumprimento das cláusulas e condições aqui estipuladas.')] },
+      ],
+    },
+  ]
+  return { partes, secoes }
+}
+
+/** Serviços sugeridos (os do modelo da Jessica); a lista é editável antes de gerar. */
+export const SERVICOS_PADRAO = [
+  'Consultoria e assessoria para a Noiva no período que antecede o casamento',
+  'Prévia do penteado da NOIVA com aproximadamente 03 (três) semanas de antecedência da data do casamento',
+  'Auxilio pré-cerimônia conforme descriminado no orçamento enviado',
+  'Penteado completo para NOIVA no dia do casamento, nos conformes estabelecidos na prévia',
+  'Penteado completo para 3 acompanhantes no dia do casamento sendo um infantil',
+  'Deslocamento para o dia do casamento.',
+]
