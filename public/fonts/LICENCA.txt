@@ -2,3 +2,6 @@ Raleway e Allura: SIL Open Font License 1.1 (Google Fonts).
 Raleway: Copyright 2010 The Raleway Project Authors.
 Allura: Copyright 2010 The Allura Project Authors (https://github.com/googlefonts/allura).
 Arquivos reduzidos aos caracteres latinos para uso no PDF do cronograma.
+
+Cinzel: SIL Open Font License 1.1 (Google Fonts). Copyright 2020 The Cinzel Project Authors (https://github.com/NDISCOVER/Cinzel).
+As fontes do app (src/fontes/*.woff2, Cinzel e Raleway) vêm do pacote @fontsource, também sob a OFL 1.1.

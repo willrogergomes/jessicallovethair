@@ -13,14 +13,14 @@ export default defineConfig({
       registerType: 'autoUpdate',
       // O registro é feito em src/lib/atualizacao.ts, que recarrega o app quando há versão nova
       injectRegister: false,
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'logo.svg'],
+      includeAssets: ['favicon.png', 'apple-touch-icon.png', 'marca/*.png'],
       manifest: {
-        name: 'Jessica Llovet Hair',
-        short_name: 'Jessica Hair',
+        name: 'Jéssica Llovet Hair',
+        short_name: 'Jéssica Hair',
         description: 'Gestão de noivas, eventos e cursos de penteado',
         lang: 'pt-BR',
-        theme_color: '#A14D5D',
-        background_color: '#FFFFFF',
+        theme_color: '#F4EDE6',
+        background_color: '#F4EDE6',
         display: 'standalone',
         start_url: '/',
         icons: [
@@ -32,7 +32,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: '/index.html',
         // Imagens e fontes do PDF do cronograma também ficam disponíveis offline
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ttf,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,ttf,woff2,webmanifest}'],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
         skipWaiting: true,

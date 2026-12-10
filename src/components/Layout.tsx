@@ -17,8 +17,7 @@ export default function Layout() {
     <div className="app">
       <aside className="lateral">
         <div className="marca">
-          <img src="/logo.svg" alt="" width={40} height={40} />
-          <span>Jessica Llovet Hair</span>
+          <img src="/marca/logo-nome.png" alt="Jéssica Llovet Hair Stylist" width={190} height={59} />
         </div>
         <nav>
           {MENU.map((m) => (
@@ -35,8 +34,7 @@ export default function Layout() {
       </aside>
       <header className="topo">
         <div className="marca">
-          <img src="/logo.svg" alt="" width={32} height={32} />
-          <span>Jessica Llovet Hair</span>
+          <img src="/marca/logo-nome.png" alt="Jéssica Llovet Hair Stylist" width={123} height={38} />
         </div>
         <button className="link" onClick={() => setConfirmando(true)}>
           Sair
