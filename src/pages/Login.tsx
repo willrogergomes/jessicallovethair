@@ -19,8 +19,8 @@ export default function Login() {
   return (
     <main className="centro login">
       <form className="cartao" onSubmit={entrar}>
-        <img src="/logo.svg" alt="" width={72} height={72} />
-        <h1>Jessica Llovet Hair</h1>
+        <img src="/marca/logo-silhueta.png" alt="" width={260} height={153} />
+        <h1 className="sr-only">Jéssica Llovet Hair</h1>
         <label>
           E-mail
           <input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />

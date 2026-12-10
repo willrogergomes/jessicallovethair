@@ -19,7 +19,7 @@ export default function Inicio() {
 
   return (
     <section>
-      <h1>Olá, Jessica</h1>
+      <h1 className="assinatura">Olá, Jéssica</h1>
       <p className="suave">O que vamos organizar hoje?</p>
 
       <div className="painel">
