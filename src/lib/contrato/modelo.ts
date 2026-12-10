@@ -226,6 +226,11 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
               // Decidido: o sinal funciona como reserva da data e fica retido em qualquer rescisão pela contratante
               texto: [n(`O sinal funciona como reserva da data e será retido caso a ${P} venha a rescindir este contrato, a qualquer tempo, inclusive com a antecedência prevista no caput. Caso a PENTEADISTA venha a rescindir o mesmo, o sinal será devolvido.`)],
             },
+            {
+              // Decidido: a multa independe do sinal; com menos de 180 dias, sinal retido + multa de 10%
+              rotulo: '§3º',
+              texto: [n(`Caso a rescisão por parte da ${P} ocorra com menos de 180 (cento e oitenta) dias de antecedência do evento, além da retenção do sinal, será devida a multa contratual de 10% (dez por cento) prevista na Cláusula 11ª, que independe do sinal.`)],
+            },
           ],
         },
         {
