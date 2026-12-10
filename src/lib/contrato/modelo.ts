@@ -201,6 +201,17 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
             `Custear as despesas de deslocamento, hospedagem e alimentação da PENTEADISTA no dia do casamento para atendimentos fora de ${d.regiaoDeslocamento};`,
             'Efetuar os pagamentos na forma e tempo ajustados;',
           ].map((t, i) => ({ marcador: `${'abcdefghij'[i]}.`, texto: [n(t)] })),
+          paragrafos: [
+            {
+              // Decidido: tolerância de 30 minutos
+              rotulo: 'Parágrafo único:',
+              texto: [
+                n(
+                  `Há tolerância de 30 (trinta) minutos de atraso da ${P} e/ou de suas acompanhantes em relação aos horários combinados para a produção. Ultrapassada a tolerância, como o horário da cerimônia não pode ser alterado, o serviço poderá ser reduzido ou ter sua qualidade comprometida, sem que isso gere qualquer desconto, devolução ou responsabilidade da PENTEADISTA.`,
+                ),
+              ],
+            },
+          ],
         },
       ],
     },
