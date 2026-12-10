@@ -6,4 +6,5 @@ export const MENU = [
   { to: '/cursos', label: 'Cursos', icone: '✎' },
   { to: '/cronogramas', label: 'Cronogramas', icone: '◷' },
   { to: '/deslocamento', label: 'Deslocamento', icone: '➜' },
+  { to: '/ajustes', label: 'Ajustes', icone: '⚙' },
 ]

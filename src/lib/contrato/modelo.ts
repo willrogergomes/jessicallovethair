@@ -180,7 +180,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
       clausulas: [
         {
           rotulo: 'CLÁUSULA 7ª',
-          texto: [n(`Entende-se por prévia um teste da produção para o dia do casamento (penteado e/ou maquiagem), a fim de unir o estilo de beleza desejado pela ${P} com a expertise da PENTEADISTA, sendo realizada em média, com 3 (três) semanas de antecedência da data do evento no meu espaço - ${d.enderecoEspaco}.`)],
+          texto: [n(`Entende-se por prévia um teste da produção para o dia do casamento (penteado e/ou maquiagem), a fim de unir o estilo de beleza desejado pela ${P} com a expertise da PENTEADISTA, sendo realizada em média, com 3 (três) semanas de antecedência da data do evento no espaço da PENTEADISTA - ${d.enderecoEspaco}.`)],
           paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`No dia da prévia, é aconselhado a ${P} a levar os acessórios que usará no casamento para harmonizar com a produção, tais como coroas, véus, brincos, colares, etc.`)] }],
         },
       ],
@@ -243,14 +243,12 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
           texto: [n('Conforme a legislação vigente, na ocorrência de eventos de caso fortuito/força maior, as partes não poderão ser responsabilizadas pelo não cumprimento de suas obrigações. Neste caso, a parte impossibilitada deverá comunicar a outra o mais breve possível, por escrito, admitindo-se inclusive via eletrônica, da ocorrência do fortuito/força maior.')],
         },
         {
+          // Decidido: troca da cláusula da pandemia (Lei 14.046/2020) por uma cláusula geral
           rotulo: 'CLÁUSULA 13ª',
-          texto: [n(`Nos termos da legislação vigente, em especial a Lei 14.046/2020, ocorrendo remanejamento ou cancelamento dos serviços ora contratados em razão do estado de calamidade pública reconhecido pelo Decreto nº 6 de 20/03/2020, é assegurado a ${P}:`)],
+          texto: [n(`Caso o casamento seja adiado em razão de caso fortuito, força maior ou estado de calamidade pública reconhecido pelas autoridades, é assegurado à ${P}:`)],
           itens: [
-            {
-              marcador: 'a)',
-              texto: [n(`a remarcação de sua data (sem custos adicionais), mediante verificação de disponibilidade com a PENTEADISTA, devendo a ${P} comunicar sobre o remanejamento com 30 dias de antecedência da data original. Em caso de calamidade pública (art. 2º, §4º, Lei 14.046/2020) a ${P} deverá informar a PENTEADISTA o mais breve possível sobre a remarcação.`)],
-            },
-            { marcador: 'b)', texto: [n('OU, a utilização dos serviços como crédito e/ou abatimento em até 12 (doze) meses, contados do fim do estado de calamidade pública (art. 2º, §4º, Lei 14.046/2020).')] },
+            { marcador: 'a)', texto: [n(`a remarcação de sua data, sem custos adicionais, mediante verificação de disponibilidade na agenda da PENTEADISTA, devendo a ${P} comunicar o adiamento o mais breve possível;`)] },
+            { marcador: 'b)', texto: [n('OU, a utilização dos valores pagos como crédito em serviços da PENTEADISTA por até 12 (doze) meses, contados da data originalmente prevista para o casamento.')] },
           ],
         },
       ],

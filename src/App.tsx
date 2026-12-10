@@ -7,6 +7,7 @@ import AtendimentoForm from './pages/AtendimentoForm.tsx'
 import CronogramaForm from './pages/CronogramaForm.tsx'
 import Cronogramas from './pages/Cronogramas.tsx'
 import Cursos from './pages/Cursos.tsx'
+import Ajustes from './pages/Ajustes'
 import Deslocamento from './pages/Deslocamento.tsx'
 import Financeiro from './pages/Financeiro.tsx'
 import Inicio from './pages/Inicio.tsx'
@@ -52,6 +53,7 @@ export default function App() {
         <Route path="cronogramas/novo" element={<CronogramaForm />} />
         <Route path="cronogramas/:id" element={<CronogramaForm />} />
         <Route path="deslocamento" element={<Deslocamento />} />
+        <Route path="ajustes" element={<Ajustes />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Route>
     </Routes>
