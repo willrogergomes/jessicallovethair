@@ -78,7 +78,7 @@ function qualificacao(p: Parte): string {
     p.profissao,
     p.rg && `portadora da cédula de identidade RG nº ${p.rg}`,
     p.cpf && `inscrita no CPF/MF sob o nº ${p.cpf}`,
-    `residente e domiciliada a ${p.endereco}`,
+    `residente e domiciliada em ${p.endereco}`,
     p.email && `e-mail: ${p.email}`,
     p.telefone && `telefone ${p.telefone}`,
   ]
@@ -162,7 +162,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
         },
         {
           rotulo: 'CLÁUSULA 5ª',
-          texto: [n(`No caso de mora (atraso) ou inadimplemento (descumprimento) quanto aos pagamentos acordados, a ${P} pagará o débito acrescido de juros de mora de 1% (um por cento) ao mês, correção monetária com base na variação do IGP-M/FVG, e multa moratória de 2% (dois por cento) sobre o valor do débito, sem prejuízo de outras incidências legais ou contratuais.`)],
+          texto: [n(`No caso de mora (atraso) ou inadimplemento (descumprimento) quanto aos pagamentos acordados, a ${P} pagará o débito acrescido de juros de mora de 1% (um por cento) ao mês, correção monetária com base na variação do IGP-M/FGV, e multa moratória de 2% (dois por cento) sobre o valor do débito, sem prejuízo de outras incidências legais ou contratuais.`)],
         },
       ],
     },
@@ -240,15 +240,15 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
         },
         {
           rotulo: 'CLÁUSULA 12ª',
-          texto: [n('Conforme a legislação vigente, na ocorrência de eventos de caso fortuito/força maior, as partes não poderão ser responsabilizadas pelo não cumprimento de suas obrigações. Neste caso, a parte impossibilitada deverá comunicar a outra o mais breve possível, por escrito, admitindo-se inclusive via eletrônica,da ocorrência do fortuito/força maior.')],
+          texto: [n('Conforme a legislação vigente, na ocorrência de eventos de caso fortuito/força maior, as partes não poderão ser responsabilizadas pelo não cumprimento de suas obrigações. Neste caso, a parte impossibilitada deverá comunicar a outra o mais breve possível, por escrito, admitindo-se inclusive via eletrônica, da ocorrência do fortuito/força maior.')],
         },
         {
           rotulo: 'CLÁUSULA 13ª',
-          texto: [n(`Nos termos da legislação vigente, em especial a Lei 14.046/2020, ocorrendo remanejamentoou cancelamento dos serviços ora contratados em razão do estado de calamidade pública reconhecido pelo Decreto nº 6 de 20/03/2020, é assegurado a ${P}:`)],
+          texto: [n(`Nos termos da legislação vigente, em especial a Lei 14.046/2020, ocorrendo remanejamento ou cancelamento dos serviços ora contratados em razão do estado de calamidade pública reconhecido pelo Decreto nº 6 de 20/03/2020, é assegurado a ${P}:`)],
           itens: [
             {
               marcador: 'a)',
-              texto: [n(`a remarcação de sua data (sem custos adicionais), mediante verificação de disponibilidade com a PENTEADISTA, devendo a ${P} comunicar sobre o remanejamento com 30 dias de antecedência da data original. Em caso de calamidade pública (art. 2º, §4º, Lei 14.046/2020) a ${P} deverá informar a PENTEADISTA o mais breve possivel sobre a remarcação.`)],
+              texto: [n(`a remarcação de sua data (sem custos adicionais), mediante verificação de disponibilidade com a PENTEADISTA, devendo a ${P} comunicar sobre o remanejamento com 30 dias de antecedência da data original. Em caso de calamidade pública (art. 2º, §4º, Lei 14.046/2020) a ${P} deverá informar a PENTEADISTA o mais breve possível sobre a remarcação.`)],
             },
             { marcador: 'b)', texto: [n('OU, a utilização dos serviços como crédito e/ou abatimento em até 12 (doze) meses, contados do fim do estado de calamidade pública (art. 2º, §4º, Lei 14.046/2020).')] },
           ],
@@ -284,7 +284,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
 export const SERVICOS_PADRAO = [
   'Consultoria e assessoria para a Noiva no período que antecede o casamento',
   'Prévia do penteado da NOIVA com aproximadamente 03 (três) semanas de antecedência da data do casamento',
-  'Auxilio pré-cerimônia conforme descriminado no orçamento enviado',
+  'Auxílio pré-cerimônia conforme discriminado no orçamento enviado',
   'Penteado completo para NOIVA no dia do casamento, nos conformes estabelecidos na prévia',
   'Penteado completo para 3 acompanhantes no dia do casamento sendo um infantil',
   'Deslocamento para o dia do casamento.',
