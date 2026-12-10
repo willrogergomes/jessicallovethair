@@ -1,8 +1,12 @@
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import { contratosDaPessoa, excluirContrato, type ContratoSalvo } from '../lib/contratos'
 import { dataBR } from '../lib/datas'
+import { baixarArquivo } from '../lib/pdfCronograma'
 import { buscarCep, cpfValido, mascaraCep, mascaraCpf, mascaraTelefone } from '../lib/formatos'
 import { buscarPessoa, cronogramasDaPessoa, excluirPessoa, pessoaVazia, ROTULO_TIPO, salvarPessoa, TIPOS, type PessoaInput, type TipoPessoa } from '../lib/pessoas'
+
+const ESTADOS_CIVIS = ['solteira', 'casada', 'divorciada', 'viúva', 'em união estável']
 
 type Campo = Exclude<keyof PessoaInput, 'tipo'>
 
@@ -13,6 +17,7 @@ export default function PessoaForm() {
   const [carregando, setCarregando] = useState(Boolean(id))
   const [salvando, setSalvando] = useState(false)
   const [erro, setErro] = useState<string | null>(null)
+  const [contratos, setContratos] = useState<ContratoSalvo[]>([])
   const [cronogramas, setCronogramas] = useState<Awaited<ReturnType<typeof cronogramasDaPessoa>>>([])
 
   useEffect(() => {
@@ -22,6 +27,7 @@ export default function PessoaForm() {
       .catch((e) => setErro(e.message))
       .finally(() => setCarregando(false))
     cronogramasDaPessoa(id).then(setCronogramas).catch(() => {})
+    contratosDaPessoa(id).then(setContratos).catch(() => {})
   }, [id])
 
   const valor = (campo: Campo) => dados[campo] ?? ''
@@ -58,6 +64,25 @@ export default function PessoaForm() {
     } catch (e) {
       setErro((e as Error).message)
       setSalvando(false)
+    }
+  }
+
+  async function baixarContrato(c: ContratoSalvo) {
+    try {
+      const { gerarPdfContrato } = await import('../lib/contrato/pdf')
+      baixarArquivo(await gerarPdfContrato(c.dados))
+    } catch (e) {
+      setErro(`Não consegui gerar o PDF: ${(e as Error).message}`)
+    }
+  }
+
+  async function apagarContrato(c: ContratoSalvo) {
+    if (!window.confirm(`Excluir "${c.titulo}"?`)) return
+    try {
+      await excluirContrato(c.id)
+      setContratos((l) => l.filter((x) => x.id !== c.id))
+    } catch (e) {
+      setErro((e as Error).message)
     }
   }
 
@@ -107,6 +132,22 @@ export default function PessoaForm() {
             {texto('cpf', 'CPF', { inputMode: 'numeric', placeholder: '000.000.000-00' }, mascaraCpf)}
             {texto('rg', 'RG')}
           </div>
+          <div className="linha">
+            {texto('nacionalidade', 'Nacionalidade', { placeholder: 'brasileira', list: 'op-nacionalidade' })}
+            <label>
+              Estado civil
+              <select value={valor('estado_civil')} onChange={(e) => definir('estado_civil', e.target.value)}>
+                <option value="">—</option>
+                {ESTADOS_CIVIS.map((e) => (
+                  <option key={e}>{e}</option>
+                ))}
+              </select>
+            </label>
+          </div>
+          {texto('profissao', 'Profissão')}
+          <datalist id="op-nacionalidade">
+            <option value="brasileira" />
+          </datalist>
           <div className="linha">
             {texto('data_nascimento', 'Data de nascimento', { type: 'date' })}
             {texto('telefone', 'Telefone / WhatsApp', { inputMode: 'tel' }, mascaraTelefone)}
@@ -189,7 +230,34 @@ export default function PessoaForm() {
         {id && (
           <fieldset>
             <legend>Contratos</legend>
-            <small className="suave">Os contratos gerados para ela vão aparecer aqui quando o modelo de contrato estiver pronto.</small>
+            {dados.tipo !== 'noiva' ? (
+              <small className="suave">Por enquanto o contrato é só para noivas.</small>
+            ) : (
+              <>
+                {contratos.length === 0 && <small className="suave">Nenhum contrato gerado para ela ainda.</small>}
+                <ul className="lista">
+                  {contratos.map((c) => (
+                    <li key={c.id} className="cartao item">
+                      <div>
+                        <strong>{c.titulo}</strong>
+                        <small className="suave">Gerado em {dataBR(c.created_at.slice(0, 10))}</small>
+                      </div>
+                      <span className="acoes">
+                        <button type="button" onClick={() => baixarContrato(c)}>
+                          Baixar
+                        </button>
+                        <button type="button" className="perigo" onClick={() => apagarContrato(c)}>
+                          Excluir
+                        </button>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <Link to={`/contratos/novo?pessoa=${id}`} className="botao">
+                  + Novo contrato
+                </Link>
+              </>
+            )}
           </fieldset>
         )}
 

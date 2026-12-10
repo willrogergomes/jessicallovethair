@@ -14,7 +14,7 @@ const CREME: [number, number, number] = [246, 237, 230]
 const L = 210
 const A = 297
 
-async function dataUrl(url: string): Promise<string> {
+export async function dataUrl(url: string): Promise<string> {
   const r = await fetch(url)
   if (!r.ok) throw new Error(`Não consegui carregar ${url}`)
   const blob = await r.blob()
@@ -30,7 +30,7 @@ async function base64(url: string): Promise<string> {
   return (await dataUrl(url)).split(',')[1]
 }
 
-async function carregarFontes(doc: JsPDF) {
+export async function carregarFontes(doc: JsPDF) {
   const fontes: [string, string, string][] = [
     ['Raleway-Regular.ttf', 'Raleway', 'normal'],
     ['Raleway-Bold.ttf', 'Raleway', 'bold'],
@@ -69,10 +69,10 @@ export function espacosEntre(de: string, ate: string): number {
   return d <= 30 ? 1 : d <= 90 ? 2 : 3
 }
 
-type Trecho = { t: string; negrito: boolean }
+export type Trecho = { t: string; negrito?: boolean }
 
 /** Quebra uma linha com trechos em negrito e normal na largura disponível. */
-function quebrar(doc: JsPDF, trechos: Trecho[], largura: number, tamanho: number): Trecho[][] {
+export function quebrar(doc: JsPDF, trechos: Trecho[], largura: number, tamanho: number): Trecho[][] {
   const linhas: Trecho[][] = [[]]
   let usado = 0
   const medir = (t: string, negrito: boolean) => {
@@ -82,22 +82,22 @@ function quebrar(doc: JsPDF, trechos: Trecho[], largura: number, tamanho: number
   }
   for (const tr of trechos) {
     for (const palavra of tr.t.split(/(?<= )/)) {
-      const w = medir(palavra, tr.negrito)
+      const w = medir(palavra, Boolean(tr.negrito))
       if (usado + w > largura && usado > 0) {
         linhas.push([])
         usado = 0
       }
       const atual = linhas[linhas.length - 1]
       const ultimo = atual[atual.length - 1]
-      if (ultimo && ultimo.negrito === tr.negrito) ultimo.t += palavra
-      else atual.push({ t: palavra, negrito: tr.negrito })
+      if (ultimo && Boolean(ultimo.negrito) === Boolean(tr.negrito)) ultimo.t += palavra
+      else atual.push({ t: palavra, negrito: Boolean(tr.negrito) })
       usado += w
     }
   }
   return linhas
 }
 
-function escreverLinha(doc: JsPDF, linha: Trecho[], x: number, y: number, tamanho: number) {
+export function escreverLinha(doc: JsPDF, linha: Trecho[], x: number, y: number, tamanho: number) {
   let cx = x
   for (const tr of linha) {
     doc.setFont('Raleway', tr.negrito ? 'bold' : 'normal')
@@ -244,8 +244,8 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   return new File([doc.output('blob')], `${nomeArquivo(c.titulo)}.pdf`, { type: 'application/pdf' })
 }
 
-const nomeArquivo = (titulo: string) =>
-  `cronograma-${titulo}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/-+$/, '').toLowerCase()
+export const nomeArquivo = (titulo: string, prefixo = 'cronograma') =>
+  `${prefixo}-${titulo}`.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-zA-Z0-9]+/g, '-').replace(/-+$/, '').toLowerCase()
 
 export function baixarArquivo(arquivo: File): void {
   const url = URL.createObjectURL(arquivo)
