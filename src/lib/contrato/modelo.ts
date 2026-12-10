@@ -209,7 +209,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
       clausulas: [
         {
           rotulo: 'CLÁUSULA 10ª',
-          texto: [n('Podem as partes rescindir este instrumento mediante comunicação prévia por escrito, via correspondência eletrônica, com 180 (cento e oitenta) dias de antecedência do evento a ser realizado, sem aplicação de multa contratual.')],
+          texto: [n('Podem as partes rescindir este instrumento mediante comunicação prévia por escrito, via correspondência eletrônica, com 180 (cento e oitenta) dias de antecedência do evento a ser realizado, sem aplicação da multa contratual da Cláusula 11ª, observada a retenção do sinal prevista no §2º.')],
           paragrafos: [
             {
               // Ajuste aprovado: a referência é a Cláusula 4ª (último vencimento), não a 5ª
@@ -223,7 +223,8 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
             {
               // Ajuste aprovado: era "Parágrafo único" ao lado de um §1º
               rotulo: '§2º',
-              texto: [n(`O valor do sinal será retido caso a ${P} venha a rescindir este contrato. Caso a PENTEADISTA venha a rescindir o mesmo, o sinal será devolvido.`)],
+              // Decidido: o sinal funciona como reserva da data e fica retido em qualquer rescisão pela contratante
+              texto: [n(`O sinal funciona como reserva da data e será retido caso a ${P} venha a rescindir este contrato, a qualquer tempo, inclusive com a antecedência prevista no caput. Caso a PENTEADISTA venha a rescindir o mesmo, o sinal será devolvido.`)],
             },
           ],
         },
