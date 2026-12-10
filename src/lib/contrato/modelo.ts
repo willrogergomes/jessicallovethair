@@ -258,10 +258,11 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
       clausulas: [
         { rotulo: 'CLÁUSULA 14ª', texto: [n('A tolerância de qualquer das partes à eventual mora ou inadimplência não implicará em renúncia de direito, nem constituirá novação das obrigações assumidas neste contrato.')] },
         {
+          // Decidido: 5 anos e só nas redes sociais da Jessica, sem opção de recusa
           rotulo: 'CLÁUSULA 15ª',
           texto: [
             n(
-              `Conforme a legislação vigente, através do presente contrato a ${P} concorda e autoriza, de forma livre e gratuita, por 10 (dez) anos, com possibilidade de prorrogação de comum acordo entre as partes, o uso de sua imagem (fixa ou em movimento) e voz, colhidas antes e/ou durante seu casamento, para uso e veiculação em todo e qualquer tipo de mídia existente e que venha a ser utilizada pela PENTEADISTA, incluindo, mas não se limitando a: redes sociais, sites, blogs, vídeos, revistas, podcasts, rádio, televisão, internet, materiais impressos, etc., sem limitação de número de inserções e reproduções, com fins publicitários, institucionais, comerciais, jornalísticos, por parte da PENTEADISTA.`,
+              `Conforme a legislação vigente, através do presente contrato a ${P} concorda e autoriza, de forma livre e gratuita, por 5 (cinco) anos, com possibilidade de prorrogação de comum acordo entre as partes, o uso de sua imagem (fixa ou em movimento) e voz, colhidas antes e/ou durante seu casamento, exclusivamente para divulgação do trabalho da PENTEADISTA em suas redes sociais (como Instagram, Facebook, TikTok e WhatsApp), sem limitação de número de publicações.`,
             ),
           ],
           paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n('É obrigação da noiva fornecer as fotos profissionais à penteadista.')] }],
