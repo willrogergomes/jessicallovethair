@@ -236,7 +236,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
         {
           rotulo: 'CLÁUSULA 11ª',
           texto: [n('Ajustam as partes multa contratual equivalente a 10% (dez por cento) do valor atualizado do contrato, a ser paga pela parte que infringir qualquer cláusula ou disposição do mesmo, sem prejuízo de eventuais perdas e danos.')],
-          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`Caso a PENTEADISTA não compareça ao casamento, a mesma deverá devolver o valor total deste contrato a ${P}.`)] }],
+          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n(`Caso a PENTEADISTA não compareça ao casamento, a mesma deverá devolver o valor total deste contrato a ${P}. Em caso de doença ou força maior, a PENTEADISTA poderá indicar uma profissional substituta de mesmo nível técnico, que só assumirá o atendimento se a ${P} aceitar; não havendo aceite, aplica-se a devolução do valor total.`)] }],
         },
         {
           rotulo: 'CLÁUSULA 12ª',
