@@ -55,6 +55,11 @@ export interface DadosContrato {
   formaTotal: string
   sinal: (Pagamento & { percentual: number }) | null
   parcelas: Pagamento[]
+  /**
+   * Noivas: o saldo é pago no dia da prévia (no financeiro ele fica com a data da cerimônia,
+   * então essa data não vai para o contrato).
+   */
+  saldoNaPrevia: boolean
   chavePix: string
   regiaoDeslocamento: string
   enderecoEspaco: string
@@ -110,7 +115,11 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
       texto: [n(`Como sinal de negócio, será pago na assinatura do contrato ${d.sinal.percentual}% do valor total, um importe de ${valorCompleto(d.sinal.valor)}, via ${d.sinal.forma}.`)],
     })
   }
-  if (d.parcelas.length === 1) {
+  const saldo = d.parcelas.reduce((s, x) => s + x.valor, 0)
+  if (d.saldoNaPrevia && d.parcelas.length) {
+    const formas = [...new Set(d.parcelas.map((x) => x.forma))].join(' ou ')
+    pagamento.push({ rotulo: paragrafo(p++), texto: [n(`O saldo restante, de ${valorCompleto(saldo)}, será pago na data da prévia da ${P}, via ${formas}.`)] })
+  } else if (d.parcelas.length === 1) {
     const x = d.parcelas[0]
     pagamento.push({ rotulo: paragrafo(p++), texto: [n(`O saldo restante, de ${valorCompleto(x.valor)}, será pago em ${dataBR(x.vencimento)} via ${x.forma}.`)] })
   } else if (d.parcelas.length > 1) {
@@ -229,7 +238,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
               rotulo: '§1º',
               texto: [
                 n(
-                  `Caso os pagamentos acordados não ocorram até a data prevista na Cláusula 4ª${ultimoVencimento ? ` (último vencimento, em ${dataBR(ultimoVencimento)})` : ''}, o presente contrato é rescindido de plano, podendo ser tomadas as medidas legais cabíveis para a cobrança das pendências.`,
+                  `Caso os pagamentos acordados não ocorram até a data prevista na Cláusula 4ª${d.saldoNaPrevia ? ` (data da prévia da ${P})` : ultimoVencimento ? ` (último vencimento, em ${dataBR(ultimoVencimento)})` : ''}, o presente contrato é rescindido de plano, podendo ser tomadas as medidas legais cabíveis para a cobrança das pendências.`,
                 ),
               ],
             },
