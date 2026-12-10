@@ -99,8 +99,8 @@ function escreverLinha(doc: JsPDF, linha: Trecho[], x: number, y: number, tamanh
 export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   const { jsPDF } = await import('jspdf')
   const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true })
-  const [capa, p2, titulo, p4, p5, p6] = await Promise.all(
-    ['pagina1-capa.jpg', 'pagina2.jpg', 'o-cronograma.png', 'pagina4.jpg', 'pagina5.jpg', 'pagina6.jpg'].map((f) => dataUrl(`/cronograma/${f}`)),
+  const [capa, p2, p3, p3continua, p4, p5, p6] = await Promise.all(
+    ['pagina1-capa.jpg', 'pagina2.jpg', 'pagina3.jpg', 'pagina3-continua.jpg', 'pagina4.jpg', 'pagina5.jpg', 'pagina6.jpg'].map((f) => dataUrl(`/cronograma/${f}`)),
   )
   await carregarFontes(doc)
 
@@ -137,6 +137,8 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
 
   const comecarPagina3 = (primeira: boolean) => {
     doc.addPage()
+    // Base do Canva: título "O Cronograma" e o detalhe do rodapé já vêm na imagem
+    paginaInteira(doc, primeira ? p3 : p3continua)
     doc.setTextColor(...MARROM)
     let y = 32.5
     if (primeira && local) {
@@ -148,13 +150,6 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
         y += 5.6
       }
     }
-    if (primeira) doc.addImage(titulo, 'PNG', 54.7, 45.2, 90.7, 90.7 * (392 / 1072))
-    // detalhe decorativo do rodapé
-    doc.setDrawColor(...BEGE)
-    doc.setLineWidth(0.53)
-    doc.line(121, 231, L, 231)
-    doc.setFillColor(...BEGE)
-    doc.circle(121, 231, 2.8, 'F')
     return primeira ? 101.6 : 40
   }
 
