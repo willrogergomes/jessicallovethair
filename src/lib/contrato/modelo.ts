@@ -293,7 +293,7 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
           texto: [n('Para fins deste instrumento entende-se como meios legítimos de comunicação: correspondência postal com AR (aviso de recebimento), e-mail, WhatsApp (inclusive áudios), mensagens em redes sociais e mensagens de texto de celular. Todos para os endereços e telefones constantes na qualificação das partes.')],
         },
         { rotulo: 'CLÁUSULA 17ª', texto: [n('As partes elegem o foro da Comarca de Curitiba-Paraná como competente para dirimir qualquer questão sobre este contrato, com renúncia a qualquer outro, por mais privilegiado que seja.')] },
-        { texto: [n('Por estarem as partes de pleno acordo, assinam o presente instrumento, obrigando-se ao cumprimento das cláusulas e condições aqui estipuladas. O contrato poderá ser assinado em papel, em 02 (duas) vias de igual teor, ou eletronicamente (por exemplo, via gov.br, Clicksign ou Autentique), tendo a assinatura eletrônica a mesma validade da assinatura em papel.')] },
+        { texto: [n('Por estarem as partes de pleno acordo, assinam o presente instrumento, obrigando-se ao cumprimento das cláusulas e condições aqui estipuladas. O contrato poderá ser assinado em papel, em 02 (duas) vias de igual teor, ou eletronicamente, tendo a assinatura eletrônica a mesma validade da assinatura em papel.')] },
       ],
     },
   ]
