@@ -265,7 +265,6 @@ export function montarContrato(d: DadosContrato): { partes: Clausula[]; secoes: 
               `Conforme a legislação vigente, através do presente contrato a ${P} concorda e autoriza, de forma livre e gratuita, por 5 (cinco) anos, com possibilidade de prorrogação de comum acordo entre as partes, o uso de sua imagem (fixa ou em movimento) e voz, colhidas antes e/ou durante seu casamento, exclusivamente para divulgação do trabalho da PENTEADISTA em suas redes sociais (como Instagram, Facebook, TikTok e WhatsApp), sem limitação de número de publicações.`,
             ),
           ],
-          paragrafos: [{ rotulo: 'Parágrafo único:', texto: [n('É obrigação da noiva fornecer as fotos profissionais à penteadista.')] }],
         },
         {
           rotulo: 'CLÁUSULA 16ª',
