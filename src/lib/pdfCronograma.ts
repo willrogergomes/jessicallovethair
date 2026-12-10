@@ -57,6 +57,18 @@ function dataCapa(data: string | null, hora: string | null): string {
   return [d, h].filter(Boolean).join(' - ')
 }
 
+/**
+ * Quantos "espaços" entre dois horários: até 30 min = 1, até 1h30 = 2, mais que isso = 3.
+ * Sem horário em um dos dois, fica 1.
+ */
+export function espacosEntre(de: string, ate: string): number {
+  if (!/^\d{2}:\d{2}/.test(de) || !/^\d{2}:\d{2}/.test(ate)) return 1
+  const min = (h: string) => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5))
+  let d = min(ate) - min(de)
+  if (d < 0) d += 24 * 60
+  return d <= 30 ? 1 : d <= 90 ? 2 : 3
+}
+
 type Trecho = { t: string; negrito: boolean }
 
 /** Quebra uma linha com trechos em negrito e normal na largura disponível. */
@@ -170,8 +182,11 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   const limite = 205
   let y = comecarPagina3(true)
   const alturaTotal = blocos.reduce((s, b) => s + b.length * alturaLinha, 0)
-  const folga = blocos.length > 1 ? (limite - y - alturaTotal) / (blocos.length - 1) : 0
-  const espaco = Math.max(6, Math.min(26, folga))
+  // O espaço entre as bolinhas mostra o tempo entre um horário e o próximo
+  const unidades = itens.slice(1).map((it, i) => espacosEntre(itens[i].hora, it.hora))
+  const totalUnidades = unidades.reduce((s, u) => s + u, 0)
+  const folga = totalUnidades ? (limite - y - alturaTotal) / totalUnidades : 0
+  const espaco = Math.max(6, Math.min(13, folga))
   let inicioLinha: number | null = null
   let fimLinha = y
 
@@ -184,7 +199,7 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
   }
 
   const pontos: [number, number][] = []
-  blocos.forEach((linhas) => {
+  blocos.forEach((linhas, indice) => {
     const altura = linhas.length * alturaLinha
     if (y + altura > limite + 5) {
       fecharLinha()
@@ -200,7 +215,7 @@ export async function gerarPdfCronograma(c: Cronograma): Promise<File> {
     pontos.push([xPonto, y - 1.6])
     if (inicioLinha === null) inicioLinha = y - 1.6
     fimLinha = y - 1.6
-    y += altura + espaco
+    y += altura + espaco * (unidades[indice] ?? 1)
   })
   fecharLinha()
   pontos.forEach(([px, py]) => {
