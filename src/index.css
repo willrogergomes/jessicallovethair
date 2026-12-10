@@ -296,3 +296,11 @@ a.botao { align-self: flex-start; }
 .prog-itens .evento small { white-space: normal; font-size: 0.88rem; display: block; }
 .evento .sub { opacity: 0.85; }
 .semana .evento .sub { display: none; }
+
+/* Contrato */
+.aviso { background: #fff8e6; border-color: #f0d58c; color: #6b5313; font-size: 0.9rem; }
+.aviso p { margin: 0.2rem 0; }
+.marcaveis { display: flex; flex-direction: column; gap: 0.6rem; }
+.marcavel { align-items: flex-start; }
+.marcavel input { margin-top: 0.2rem; flex: none; }
+.resumo-contrato { margin: 0; padding-left: 1.1rem; display: flex; flex-direction: column; gap: 0.3rem; }

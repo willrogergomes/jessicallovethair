@@ -22,6 +22,9 @@ export interface Pessoa {
   data_nascimento: string | null
   cpf: string | null
   rg: string | null
+  nacionalidade: string | null
+  estado_civil: string | null
+  profissao: string | null
   cep: string | null
   logradouro: string | null
   numero: string | null
@@ -52,6 +55,9 @@ export const pessoaVazia: PessoaInput = {
   data_nascimento: null,
   cpf: null,
   rg: null,
+  nacionalidade: null,
+  estado_civil: null,
+  profissao: null,
   cep: null,
   logradouro: null,
   numero: null,
@@ -82,9 +88,9 @@ export const enderecoEvento = (p: Pessoa) => juntar(p.evento_logradouro, p.event
 export const localEvento = (p: Pessoa) => [p.evento_local_nome, enderecoEvento(p)].filter(Boolean).join(' – ')
 
 export async function cronogramasDaPessoa(pessoaId: string) {
-  const { data, error } = await supabase.from('cronogramas').select('id, titulo, data, local, itens').eq('pessoa_id', pessoaId).order('data', { ascending: false, nullsFirst: true })
+  const { data, error } = await supabase.from('cronogramas').select('id, titulo, data, hora, local, itens').eq('pessoa_id', pessoaId).order('data', { ascending: false, nullsFirst: true })
   if (error) throw error
-  return data as { id: string; titulo: string; data: string | null; local: string | null; itens: unknown[] }[]
+  return data as { id: string; titulo: string; data: string | null; hora: string | null; local: string | null; itens: unknown[] }[]
 }
 
 export async function listarPessoas(): Promise<Pessoa[]> {
