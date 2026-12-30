@@ -45,7 +45,7 @@ export async function carregarFontes(doc: JsPDF) {
 
 const paginaInteira = (doc: JsPDF, img: string) => doc.addImage(img, 'JPEG', 0, 0, L, A, undefined, 'FAST')
 
-/** "Keryn Becker": primeiro e último nome. */
+/** Primeiro e último nome: "Ana Maria Silva" vira "Ana Silva". */
 function nomeCapa(nome: string): string {
   const partes = nome.trim().split(/\s+/)
   return partes.length > 1 ? `${partes[0]} ${partes[partes.length - 1]}` : partes[0] ?? ''
